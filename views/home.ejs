@@ -14,12 +14,7 @@
 
   <% if (newest.length) { %>
   <section class="newest" aria-labelledby="newest" data-newest>
-    <div class="head"><h2 id="newest">Just added</h2><div class="steer" data-steer hidden>
-      <button class="button" type="button" data-step="-1" aria-label="Previous game"><%- icon('back') %></button>
-      <span class="dots"><% newest.forEach((g, i) => { %><button type="button" data-go="<%= i %>" aria-label="Show <%= g.title %>"></button><% }) %></span>
-      <button class="button" type="button" data-step="1" aria-label="Next game"><%- icon('arrow') %></button>
-      <button class="button" type="button" data-pause></button>
-    </div></div>
+    <div class="head"><h2 id="newest">Just added</h2></div>
     <div class="track" data-track>
       <% newest.forEach((g, i) => { const own = shots.get(g.id) ?? []; %><article class="slide">
         <a class="screen" href="<%= at(g) %>" tabindex="-1" aria-hidden="true"><img class="blur" src="/pictures/<%= g.picture %>-small.webp" alt=""><img class="sharp" src="/pictures/<%= g.picture %>.webp"<% if (own[0]) { %> width="<%= own[0].width %>" height="<%= own[0].height %>"<% } %> alt=""></a>
@@ -33,6 +28,12 @@
           <div class="row"><a class="button go" href="<%= at(g) %>">See the game<%- icon('arrow') %></a><form method="post" action="<%= at(g) %>/save"><button class="button<%= g.saved ? ' on' : '' %>"><%- icon(g.saved ? 'saved' : 'save') %><%= g.saved ? 'Saved' : 'Save' %></button></form></div>
         </div>
       </article><% }) %>
+    </div>
+    <div class="steer" data-steer hidden>
+      <button class="button" type="button" data-step="-1" aria-label="Previous game"><%- icon('back') %></button>
+      <span class="dots"><% newest.forEach((g, i) => { %><button type="button" data-go="<%= i %>" aria-label="Show <%= g.title %>"></button><% }) %></span>
+      <button class="button" type="button" data-step="1" aria-label="Next game"><%- icon('arrow') %></button>
+      <button class="button" type="button" data-pause></button>
     </div>
   </section>
   <% } %>
