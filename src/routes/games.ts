@@ -5,7 +5,7 @@ import type { DB } from '../db.js';
 import { EMPTY_FORM, PLAN_YEARS, readGameForm, type Errors, type GameForm } from '../gameForm.js';
 import {
   addPicture, countGames, createDraft, createGame, deleteGame, engines, findCreator, findGame, gamesInDevelopment, gamesWantingTesters, genres, ownGames, randomGames, recentGames, removePicture,
-  savedCreators, savedGames, searchGames, toForm, toggleSavedCreator, toggleSavedGame, updateGame, type Filters, type ManyFilter, type GamePage,
+  savedCreators, savedGames, searchGames, shotsOf, toForm, toggleSavedCreator, toggleSavedGame, updateGame, usedGenres, type Filters, type ManyFilter, type GamePage,
 } from '../games.js';
 import { allGroups, frontGroups } from '../groups.js';
 import { choice, PLATFORMS, PRICES, SESSIONS, SORTS, STATUSES, STORES } from '../labels.js';
@@ -45,7 +45,7 @@ export function gameRoutes(db: DB, config: Config, store: PictureStore): Router 
   };
   /** What the "Find a game" panel needs. Nothing is chosen unless "filters" says so. */
   const finder = (filters: Filters = {}, sort = 'added', total = countGames(db)) => ({
-    genres: genres(db), engines: engines(db), filters, sort, total, q: filters.q ?? '',
+    genres: genres(db), usedGenres: usedGenres(db), engines: engines(db), filters, sort, total, q: filters.q ?? '',
     /** The address of the list with one choice added, or taken away if it was there. */
     toggle: (name: ManyFilter, value: string): string => {
       const now = filters[name] ?? [];
@@ -73,7 +73,7 @@ export function gameRoutes(db: DB, config: Config, store: PictureStore): Router 
     // The big picture needs a picture. A game that waits for approval is first in the list below until then.
     const newest = recent.filter((g) => g.picture).slice(0, 5);
     res.render('home', {
-      title: 'Indie Game Parade', ...finder(), newest, more: recent.filter((g) => !newest.includes(g)).slice(0, 12), covers: recent.filter((g) => g.picture).slice(0, 14),
+      title: 'Indie Game Parade', ...finder(), newest, shots: shotsOf(db, newest), more: recent.filter((g) => !newest.includes(g)).slice(0, 12), covers: recent.filter((g) => g.picture).slice(0, 14),
       testing: gamesWantingTesters(db, me).filter(out).slice(0, 2), ...frontGroups(db),
       description: 'Indie games, added by the people who made them. In social feeds a new game is gone in a day or two. Here you can still find it.', pageUrl: `${config.appUrl}/`, shareImage: `${config.appUrl}/assets/share.jpg`,
     });

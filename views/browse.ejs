@@ -1,15 +1,14 @@
 <%- include('partials/top') %>
 <div class="wrap page">
-  <h1 class="hidden">All games</h1>
-  <%- include('partials/finder') %>
   <section>
     <div class="head">
-      <div><h2><%= total === 1 ? '1 game' : `${total} games` %><%= creator ? ` by ${creator.name}` : '' %><%= group ? ` shared in ${group.name}` : '' %></h2><% if (pages > 1) { %><p>Page <%= page %> of <%= pages %></p><% } %></div>
+      <div><h1><%= creator ? `Games by ${creator.name}` : group ? `Games shared in ${group.name}` : 'All games' %><small><%= total %></small></h1><% if (pages > 1) { %><p>Page <%= page %> of <%= pages %></p><% } %></div>
       <div class="row">
         <% if (creator && creator.id !== user?.id) { %><form method="post" action="/creators/<%= encodeURIComponent(creator.slug) %>/save"><button class="button<%= creator.saved ? ' on' : '' %>"><%- icon(creator.saved ? 'saved' : 'save') %><%= creator.saved ? 'Creator saved' : 'Save this creator' %></button></form><% } %>
         <%- include('partials/sort') %><%- include('partials/view-switch') %>
       </div>
     </div>
+    <%- include('partials/finder') %>
     <% if (games.length) { %><%- include('partials/games', { games }) %><% } else { %><p class="empty">Nothing matches. Try fewer filters or another word.<% if (filtered) { %> <a href="/games">Clear all filters</a><% } %></p><% } %>
   </section>
   <% if (pages > 1) { %>

@@ -5,13 +5,13 @@
     <a class="cover" href="<%= link %>" tabindex="-1" aria-hidden="true">
       <% if (g.picture) { %><img src="/pictures/<%= g.picture %>-small.webp" alt="" loading="lazy">
       <% } else { %><span class="no-picture"><%= g.waiting ? 'Picture waiting for review' : 'No picture yet' %></span><% } %>
+      <% if (making || g.testing) { %><span class="badges"><% if (making) { %><span>In development</span><% } %><% if (g.testing) { %><span>Testers wanted</span><% } %></span><% } %>
     </a>
     <div class="name"><h3><a href="<%= link %>"><%= g.title %></a></h3><a class="by" href="/games?creator=<%= encodeURIComponent(g.creator_slug) %>"><%= g.creator %></a></div>
     <% if (locals.own) { %><a class="button save" href="<%= link %>/edit"><%- icon("edit") %>Change</a>
-    <% } else { %><form class="save" method="post" action="<%= link %>/save"><button class="button<%= g.saved ? ' on' : '' %>" aria-label="<%= (g.saved ? 'Remove from my list: ' : 'Save to my list: ') + g.title %>"><%- icon(g.saved ? 'saved' : 'save') %><%= g.saved ? 'Saved' : 'Save' %></button></form><% } %>
+    <% } else { %><form class="save" method="post" action="<%= link %>/save"><button class="button<%= g.saved ? ' on' : '' %>" aria-label="<%= (g.saved ? 'Remove from my list: ' : 'Save to my list: ') + g.title %>" title="<%= g.saved ? 'Saved to my list' : 'Save to my list' %>"><%- icon(g.saved ? 'saved' : 'save') %></button></form><% } %>
     <p class="summary"><%= g.summary %></p>
-    <div class="tags"><% if (making) { %><span class="wanted">In development</span><% } %><% if (g.testing) { %><span class="wanted">Testers wanted</span><% } %><span><%= g.genre %></span><% if (g.price_type) { %><span><%= PRICES[g.price_type] %></span><% } %><% if (g.platforms.length) { %><span><%= g.platforms.map((p) => PLATFORMS[p]).join(', ') %></span><% } %></div>
-    <p class="date"><%= making ? plannedFor(g.planned_release) ?? 'No release date yet' : `Added ${niceDate(g.created_at)}` %></p>
+    <div class="facts"><span><%= g.genre %></span><% if (g.price_type) { %><span><%= PRICES[g.price_type] %></span><% } %><% if (making) { %><span><%= plannedFor(g.planned_release) ?? 'No release date yet' %></span><% } %><%- include('plays-on', { g }) %></div>
     <% if (locals.own && (g.waiting || g.rejected)) { %><p class="note"><%= g.rejected ? 'A picture was not approved. Press Change to see why.' : 'Picture waiting for review. Only you can see it.' %></p><% } %>
   </article>
   <% }) %>

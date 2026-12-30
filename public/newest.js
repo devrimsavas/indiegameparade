@@ -29,6 +29,17 @@
     label();
     go(i);
   }));
+  // The game's own pictures: one click shows it large.
+  for (const link of box.querySelectorAll('.shots-of a')) link.addEventListener('click', (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    playing = false;
+    label();
+    const slide = link.closest('.slide');
+    slide.querySelector('.sharp').src = link.href;
+    slide.querySelector('.blur').src = link.firstElementChild.src;
+    for (const other of link.parentElement.children) other.toggleAttribute('data-on', other === link);
+  });
   const stage = box.querySelector('.stage');
   stage.addEventListener('pointerenter', (e) => { held = e.pointerType === 'mouse'; });
   stage.addEventListener('pointerleave', () => { held = false; });

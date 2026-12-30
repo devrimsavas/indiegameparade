@@ -1,0 +1,2 @@
+<%# Where a game plays, as small signs. The names are there for everyone who cannot see or place a sign. %>
+<span class="plays"><% g.platforms.forEach((p) => { %><span title="<%= PLATFORMS[p] %>"><%- icon('on-' + p) %><span class="hidden"><%= PLATFORMS[p] %></span></span><% }) %></span>

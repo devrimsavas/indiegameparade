@@ -10,7 +10,7 @@ import { hash, secret } from './users.js';
 
 export interface GameCard {
   id: number; slug: string; title: string; summary: string; price_type: string | null; created_at: string;
-  dev_status: string | null; planned_release: string | null;
+  dev_status: string | null; planned_release: string | null; release_date: string | null;
   genre: string; creator: string; creator_slug: string; platforms: string[]; picture: string | null; waiting: boolean; rejected: boolean; saved: boolean; testing: boolean; test_note: string;
 }
 export interface Shot { id: number; file: string; width: number; height: number; status: 'pending' | 'approved' | 'rejected'; reject_reason: string | null; replaces_id: number | null }
@@ -29,7 +29,7 @@ export const PER_PAGE = 24;
 const now = (): string => new Date().toISOString();
 
 const cardSql = (games: string, pictures: string): string => `
-  SELECT g.id, g.slug, g.title, g.summary, g.price_type, g.dev_status, g.planned_release, g.created_at, g.testers_wanted_at, g.test_note, gr.name AS genre, u.name AS creator, u.slug AS creator_slug,
+  SELECT g.id, g.slug, g.title, g.summary, g.price_type, g.dev_status, g.planned_release, g.release_date, g.created_at, g.testers_wanted_at, g.test_note, gr.name AS genre, u.name AS creator, u.slug AS creator_slug,
     (SELECT group_concat(platform) FROM game_platforms WHERE game_id = g.id) AS platforms,
     (SELECT file FROM ${pictures} WHERE game_id = g.id ORDER BY position, id LIMIT 1) AS picture,
     EXISTS (SELECT 1 FROM screenshots WHERE game_id = g.id AND status = 'pending') AS waiting,
@@ -56,6 +56,13 @@ export function engines(db: DB): string[] {
 export const randomGames = (db: DB, viewer: number, limit = 12) => cards(db, `${PUBLIC_CARD} ORDER BY random() LIMIT @limit`, { viewer, limit });
 export const recentGames = (db: DB, viewer: number, limit = 50) => cards(db, `${PUBLIC_CARD} WHERE g.dev_status IS NOT 'in_development' ORDER BY g.created_at DESC, g.id DESC LIMIT @limit`, { viewer, limit });
 export const gamesInDevelopment = (db: DB, viewer: number, limit: number) => cards(db, `${PUBLIC_CARD} WHERE g.dev_status = 'in_development' ORDER BY g.created_at DESC, g.id DESC LIMIT @limit`, { viewer, limit });
+/** The first pictures of these games, for the big card on the front page. */
+export function shotsOf(db: DB, games: GameCard[], limit = 4): Map<number, string[]> {
+  const find = db.prepare('SELECT file FROM public_screenshots WHERE game_id = ? ORDER BY position, id LIMIT ?').pluck();
+  return new Map(games.map((g) => [g.id, find.all(g.id, limit) as string[]]));
+}
+/** The genres that have a game. */
+export const usedGenres = (db: DB) => new Set(db.prepare('SELECT DISTINCT gr.slug FROM public_games g JOIN genres gr ON gr.id = g.genre_id').pluck().all() as string[]);
 export const countGames = (db: DB) => db.prepare('SELECT count(*) FROM public_games').pluck().get() as number;
 export const gamesWantingTesters = (db: DB, viewer: number) => cards(db, `${PUBLIC_CARD} WHERE g.testers_wanted_at > @since ORDER BY g.testers_wanted_at DESC, g.id DESC LIMIT 200`, { viewer, since: testingSince() });
 export const savedGames = (db: DB, viewer: number) => cards(db, `${PUBLIC_CARD} JOIN saved_games sg ON sg.game_id = g.id AND sg.user_id = @viewer ORDER BY sg.saved_at DESC, g.id DESC`, { viewer });

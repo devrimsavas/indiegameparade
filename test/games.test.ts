@@ -266,12 +266,12 @@ it('offers the well-known engines, and finds a game whatever version of the engi
 
 it('has a genre and an icon for every kind of game, with Other at the end', async (t) => {
   const s = await siteWith(t);
-  const page = (await s.guest.get('/')).body;
+  const page = (await s.guest.get('/games')).body;
   const icons = (await s.guest.get('/assets/icons.svg')).body;
   const slugs = s.db.prepare('SELECT slug FROM genres').pluck().all() as string[];
   assert.equal(slugs.length, 20);
-  for (const slug of slugs) assert.ok(page.includes(`genre=${slug}"`) && icons.includes(`id="${slug}"`), slug);
-  assert.ok(page.lastIndexOf('?genre=') === page.indexOf('?genre=other'));
+  for (const slug of slugs) assert.ok(page.includes(`name="genre" value="${slug}"`) && icons.includes(`id="${slug}"`), slug);
+  assert.ok(page.lastIndexOf('name="genre"') === page.indexOf('name="genre" value="other"'));
 });
 
 it('tells other sites that a visitor came from here, but not from which page', async (t) => {

@@ -7,36 +7,36 @@
     <div class="words">
       <h1>Every indie game deserves to be seen</h1>
       <p>In social feeds a new game is gone in a day or two. Here you can still find it.</p>
-      <div class="row"><a class="button go big" href="/add"><%- icon('plus') %>Add your game</a><a class="button big" href="/games">Browse all games</a></div>
     </div>
   </section>
 
   <% if (newest.length) { %>
   <section class="newest" aria-label="The newest games" data-newest>
     <div class="stage">
-      <% newest.forEach((g, i) => { %><article class="slide"<%= i ? '' : ' data-on' %>>
-        <a class="screen" href="<%= at(g) %>" tabindex="-1" aria-hidden="true"><img class="blur" src="/pictures/<%= g.picture %>-small.webp" alt=""<%= i ? ' loading="lazy"' : '' %>><img src="/pictures/<%= g.picture %>.webp" alt=""<%= i ? ' loading="lazy"' : '' %>></a>
+      <% newest.forEach((g, i) => { const own = shots.get(g.id) ?? []; %><article class="slide"<%= i ? '' : ' data-on' %>>
+        <a class="screen" href="<%= at(g) %>" tabindex="-1" aria-hidden="true"><img class="blur" src="/pictures/<%= g.picture %>-small.webp" alt=""<%= i ? ' loading="lazy"' : '' %>><img class="sharp" src="/pictures/<%= g.picture %>.webp" alt=""<%= i ? ' loading="lazy"' : '' %>></a>
         <div class="told">
+          <p class="label"><span><%= STATUSES[g.dev_status] ?? 'New' %></span><span>Just added <b><%= i + 1 %></b> / <%= newest.length %></span></p>
           <h2><%= g.title %></h2>
-          <p class="from">by <a class="by" href="/games?creator=<%= encodeURIComponent(g.creator_slug) %>"><%= g.creator %></a></p>
+          <a class="by" href="/games?creator=<%= encodeURIComponent(g.creator_slug) %>"><%= g.creator %></a>
           <p class="summary"><%= g.summary %></p>
-          <div class="tags"><span><%= g.genre %></span><% if (g.price_type) { %><span><%= PRICES[g.price_type] %></span><% } %><% if (g.platforms.length) { %><span><%= g.platforms.map((p) => PLATFORMS[p]).join(', ') %></span><% } %></div>
-          <a class="button go big" href="<%= at(g) %>">See the game<%- icon('arrow') %></a>
+          <div class="tags"><span><%= g.genre %></span><% if (g.price_type) { %><span><%= PRICES[g.price_type] %></span><% } %><% if (g.testing) { %><span>Testers wanted</span><% } %></div>
+          <dl class="about-it"><div><dt><%= g.release_date ? 'Released' : 'Added' %></dt><dd><%= niceDate(g.release_date ?? g.created_at) %></dd></div><div><dt>Plays on</dt><dd><%= g.platforms.map((p) => PLATFORMS[p]).join(', ') || 'Not told' %></dd></div></dl>
+          <% if (own.length > 1) { %><div class="shots-of"><% own.forEach((file, n) => { %><a href="/pictures/<%= file %>.webp"<%= n ? '' : ' data-on' %>><img src="/pictures/<%= file %>-small.webp" alt="Picture <%= n + 1 %> of <%= g.title %>"<%= i ? ' loading="lazy"' : '' %>></a><% }) %></div><% } %>
+          <div class="row"><a class="button go" href="<%= at(g) %>">See the game<%- icon('arrow') %></a><form method="post" action="<%= at(g) %>/save"><button class="button<%= g.saved ? ' on' : '' %>"><%- icon(g.saved ? 'saved' : 'save') %><%= g.saved ? 'Saved' : 'Save' %></button></form></div>
         </div>
       </article><% }) %>
     </div>
-    <div class="head"><h2>Just joined</h2><button class="button" type="button" data-pause hidden></button></div>
-    <div class="line"><% newest.forEach((g, i) => { %><a href="<%= at(g) %>"<%= i ? '' : ' data-on' %>><img src="/pictures/<%= g.picture %>-small.webp" alt=""><span><%= g.title %></span></a><% }) %></div>
+    <div class="line"><% newest.forEach((g, i) => { %><a href="<%= at(g) %>"<%= i ? '' : ' data-on' %>><img src="/pictures/<%= g.picture %>-small.webp" alt=""><span><%= g.title %></span></a><% }) %><button class="button" type="button" data-pause hidden></button></div>
   </section>
   <% } %>
-
-  <%- include('partials/finder') %>
 
   <% if (more.length) { %>
   <section>
     <div class="head"><h2><%= newest.length ? 'More games' : 'Recently added' %></h2><div class="row"><%- include('partials/sort') %><%- include('partials/view-switch') %></div></div>
+    <%- include('partials/finder') %>
     <%- include('partials/games', { games: more }) %>
-    <p class="center"><a class="button big" href="/games">Browse all games<%- icon("arrow") %></a></p>
+    <p class="center"><a class="button" href="/games">Browse all games<%- icon("arrow") %></a></p>
   </section>
   <% } else if (!newest.length) { %>
   <p class="empty">The parade is still empty. Be the first to add a game.</p>
@@ -55,11 +55,11 @@
     <div class="join">
       <span class="social" aria-hidden="true"><%- icon('facebook') %><%- icon('instagram') %></span>
       <div><h2>Do you run a Facebook or Instagram group?</h2><p>Share Indie Game Parade there and your group's name and emblem appear right here. No money, no costs.</p></div>
-      <a class="button big" href="/groups"><%- icon('plus') %>Show my group here</a>
+      <a class="button" href="/groups"><%- icon('plus') %>Show my group here</a>
     </div>
   </section>
 
-  <section class="call"><div><h2>No comments. No ratings. No rankings.</h2><p>This site is made for the people who make games, and every game gets the same chance. Something missing or broken? Tell me.</p></div><div class="row"><a class="button big" href="/why">Why I made this site</a><a class="button big" href="/feedback"><%- icon("chat") %>Send feedback</a></div></section>
+  <section class="call"><div><h2>No comments. No ratings. No rankings.</h2><p>This site is made for the people who make games, and every game gets the same chance. Something missing or broken? Tell me.</p></div><div class="row"><a class="button" href="/why">Why I made this site</a><a class="button" href="/feedback"><%- icon("chat") %>Send feedback</a></div></section>
 </div>
 <script src="/assets/view.js" defer></script>
 <script src="/assets/newest.js" defer></script>

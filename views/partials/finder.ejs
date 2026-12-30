@@ -1,5 +1,6 @@
-<%# "Find a game": how many there are, the genres, and the window with all other filters. Everything here is a link or a plain form. %>
+<%# The genres that have games, and the window with every filter. Everything here is a link or a plain form. %>
 <% const rows = [
+     ['genre', 'grid', 'Genre', 'What kind of game', genres.map((g) => [g.slug, g.name])],
      ['platform', 'screen', 'Plays on', 'Where you want to play', Object.entries(PLATFORMS)],
      ['price', 'price', 'Price', 'What it may cost', Object.entries(PRICES)],
      ['session', 'clock', 'One session', 'How much time you have', Object.entries(SESSIONS)],
@@ -7,7 +8,7 @@
      ['store', 'store', 'Published on', 'Where you get it', Object.entries(STORES)],
      ['engine', 'engine', 'Engine', 'What it is made with', engines.map((e) => [e, e])],
    ];
-   const labels = { platform: PLATFORMS, price: PRICES, session: SESSIONS, status: STATUSES, store: STORES };
+   const labels = { genre: Object.fromEntries(genres.map((g) => [g.slug, g.name])), platform: PLATFORMS, price: PRICES, session: SESSIONS, status: STATUSES, store: STORES };
    const chosen = rows.flatMap(([name]) => (filters[name] ?? []).map((v) => ({ text: labels[name]?.[v] ?? v, href: toggle(name, v) })));
    if (filters.testers) chosen.push({ text: 'Testers wanted', href: without('testers') });
    if (filters.since) chosen.push({ text: `Added since ${niceDate(filters.since)}`, href: without('since') });
@@ -16,27 +17,24 @@
    if (filters.creator) chosen.unshift({ text: `By ${locals.creator?.name ?? filters.creator}`, href: without('creator') });
    if (filters.group) chosen.unshift({ text: `Shared in ${locals.group?.name ?? filters.group}`, href: without('group') });
    const games = (n) => (n === 1 ? '1 game' : `${n} games`); %>
-<section class="finder" aria-labelledby="find">
+<section class="finder" aria-label="Find a game">
   <div class="finder-top">
-    <h2 id="find">Find a game</h2><span class="count"><%= games(total) %></span>
+    <nav class="genres" aria-label="Genres">
+      <a href="<%= without('genre') %>"<% if (!filters.genre?.length) { %> aria-current="true"<% } %>>All</a>
+      <% genres.filter((g) => usedGenres.has(g.slug) || filters.genre?.includes(g.slug)).forEach((g) => { %><a href="<%= toggle('genre', g.slug) %>"<% if (filters.genre?.includes(g.slug)) { %> aria-current="true"<% } %>><%= g.name %></a><% }) %>
+    </nav>
     <div class="row">
-      <a class="button" href="/random"><%- icon('shuffle') %>Pick some at random</a>
-      <button class="button go" type="button" command="show-modal" commandfor="filters" aria-haspopup="dialog"><%- icon('filter') %>Filters<%= inWindow ? ` (${inWindow})` : '' %></button>
+      <a class="button" href="/random"><%- icon('shuffle') %>Random</a>
+      <button class="button" type="button" command="show-modal" commandfor="filters" aria-haspopup="dialog"><%- icon('filter') %>Filters<%= inWindow ? ` (${inWindow})` : '' %></button>
     </div>
   </div>
-  <nav class="genres" aria-label="Genres">
-    <% genres.forEach((g) => { const on = filters.genre?.includes(g.slug); %>
-      <a class="opt<%= on ? ' on' : '' %>" href="<%= toggle('genre', g.slug) %>"<% if (on) { %> aria-current="true"<% } %>><%- icon(on ? 'check' : g.slug) %><%= g.name %></a>
-    <% }) %>
-  </nav>
-  <% if (chosen.length || filters.genre?.length) { %>
+  <% if (chosen.length) { %>
   <div class="chosen"><% chosen.forEach((c) => { %><a class="chip" href="<%= c.href %>"><span class="hidden">Remove </span><%= c.text %></a><% }) %><a class="clear" href="/games">Clear all</a></div>
   <% } %>
 </section>
 <dialog class="filters" id="filters" aria-labelledby="filters-title">
   <form action="/games" data-filters>
     <% ['q', 'creator', 'group'].filter((k) => filters[k]).forEach((k) => { %><input type="hidden" name="<%= k %>" value="<%= filters[k] %>"><% }) %>
-    <% (filters.genre ?? []).forEach((v) => { %><input type="hidden" name="genre" value="<%= v %>"><% }) %>
     <% if (sort !== 'added') { %><input type="hidden" name="sort" value="<%= sort %>"><% } %>
     <h2 id="filters-title">Filters</h2>
     <div class="rows">
