@@ -5,7 +5,7 @@
 /* Dark is the look of the site, light is for whoever prefers it. Amber means: chosen, or the main thing to do. */
 :root { --amber: #ffb000; --lit: #ffb621; --lit-ink: #1a1000; --night: #0c0c0e; }
 :root, [data-theme=dark] { color-scheme: dark; --bg: #0c0c0e; --panel: #131316; --card: #131316; --field: #0f0f12; --rim: #27272c; --ink: #f4f4f2; --muted: #a3a3ab; --key: #0f0f12; --edge: #36363e; --soft: #1f1f24; --accent: #ffb001; --link: #ffc94d; --lit-rim: #ffb621; --glow: 0 0 18px #ffb00066; --glow-big: 0 0 30px #ffb00080; --lift: none; }
-[data-theme=light] { color-scheme: light; --bg: #f5f5f6; --panel: #fff; --card: #fff; --field: #fff; --rim: #dcdce0; --ink: #141417; --muted: #4e4e57; --key: #f4f4f7; --edge: #c3c3ca; --soft: #ebebee; --accent: #8f4a00; --link: #8f4a00; --lit-rim: #c47a00; --glow: 0 3px 12px #c47a0059; --glow-big: 0 5px 20px #c47a0066; --lift: none; }
+[data-theme=light] { color-scheme: light; --bg: #c9c8c4; --panel: #d3d2ce; --card: #d3d2ce; --field: #dddcd8; --rim: #b3b2ad; --ink: #1b1b1d; --muted: #45454a; --key: #d8d7d3; --edge: #98978f; --soft: #bcbbb6; --accent: #6e3800; --link: #6e3800; --lit-rim: #a86a00; --glow: none; --glow-big: none; --lift: none; }
 
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
@@ -41,6 +41,8 @@ header.site .wrap { display: flex; align-items: center; gap: 10px 18px; min-heig
 header.site nav { display: flex; align-items: center; }
 header.site .button, .brand { flex: none; }
 .brand { display: inline-flex; align-items: center; gap: 9px; font-size: 16px; color: var(--ink); text-decoration: none; white-space: nowrap; }
+[data-theme=light] .mark [fill="#ffb000"] { fill: #8a5200; }
+[data-theme=light] .mark [stroke="#ffb000"] { stroke: #8a5200; }
 .mark { flex: none; width: 32px; height: 32px; }
 .search { flex: 1 1 130px; max-width: 420px; margin-inline: auto; display: flex; align-items: center; gap: 9px; padding: 0 12px; border: 1px solid var(--edge); border-radius: 6px; background: var(--field); }
 .search:focus-within { border-color: var(--accent); }
@@ -52,6 +54,7 @@ header.site .button, .brand { flex: none; }
 .nav.me { display: block; max-width: 120px; line-height: 36px; overflow: hidden; text-overflow: ellipsis; }
 .add b { font-weight: inherit; }
 .add.button { box-shadow: 0 0 16px #ffb00059; }
+[data-theme=light] .button.go { --lit: #f0a80f; }
 [data-theme=light] .add.button { box-shadow: none; }
 .menu { display: none !important; }
 #theme span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -108,8 +111,12 @@ footer.site nav a { color: var(--ink); font-weight: 500; }
 .banner { position: relative; display: flex; align-items: center; min-height: 116px; padding: 22px 28px; overflow: hidden; border: 1px solid var(--rim); border-radius: 8px; background: var(--night); color: #f4f4f2; }
 .home > .banner { margin-bottom: -24px; }
 .banner .words { position: relative; z-index: 1; max-width: 520px; }
-.banner h1 { font-size: 22px; }
+.banner h1 { font-size: 24px; }
 .banner p { margin: 8px 0 0; color: #b9b9c0; }
+.banner .promise { margin-top: 14px; gap: 6px 18px; font-weight: 500; }
+.banner .promise .icon { width: 17px; height: 17px; padding: 3px; }
+.why { display: inline-flex; align-items: center; gap: 7px; margin-top: 14px; color: #ffc94d; font-weight: 500; text-underline-offset: 4px; }
+.why .icon { width: 15px; height: 15px; }
 .painting { position: absolute; inset: 0 0 0 auto; width: 52%; height: 100%; object-fit: cover; object-position: 50% 62%; -webkit-mask: linear-gradient(90deg, #0000, #000 22%); mask: linear-gradient(90deg, #0000, #000 22%); }
 .painted { min-height: 260px; }
 /* Until there is a painting: the games themselves march past. */
@@ -267,8 +274,16 @@ dialog.filters::backdrop { background: #000b; backdrop-filter: blur(7px); }
 .how ol, .how ul { margin: 16px 0 0; padding-left: 24px; }
 .how li + li { margin-top: 8px; }
 .how .button { margin-top: 20px; }
-.backers ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 14px; margin: 0 0 20px; padding: 0; list-style: none; }
-.backers li a { display: flex; align-items: center; gap: 14px; height: 100%; padding: 12px 16px 12px 12px; border: 1px solid var(--rim); border-radius: 8px; background: var(--card); color: var(--ink); font-size: 14px; font-weight: 500; line-height: 1.25; text-decoration: none; }
+.home > .backers { margin-bottom: -24px; }
+.backers .join { padding: 14px 20px; }
+.backers .join h2 { font-size: 15px; }
+.backers .join p { margin-top: 2px; font-size: 13px; }
+.backers .label { justify-content: flex-start; margin-top: 16px; }
+.backers ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+.backers li a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 5px 14px 5px 6px; border: 1px solid var(--rim); border-radius: 6px; background: var(--card); color: var(--ink); font-size: 13px; font-weight: 500; text-decoration: none; }
+.backers li a > span:only-child { padding-left: 8px; }
+.backers .emblem { width: 32px; height: 32px; font-size: 12px; }
+@media (max-width: 700px) { .backers ul { flex-wrap: nowrap; margin-right: -16px; overflow-x: auto; } .backers li { flex: none; } } /* one row to swipe, so the games stay near the top */
 .backers li a:hover { border-color: var(--accent); }
 .emblem { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 6px; background: var(--soft); color: var(--ink); font-size: 15px; font-weight: 600; object-fit: cover; }
 .who { display: flex; align-items: center; gap: 16px; }

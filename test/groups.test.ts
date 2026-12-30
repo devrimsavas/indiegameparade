@@ -108,7 +108,7 @@ it('shows the emblem on the front page only while the group is listed', async (t
   assert.equal((await s.guest.get(file)).status, 404);
 });
 
-it('invites groups on the front page, below the ones that are there', async (t) => {
+it('invites groups on the front page, above the ones that are there', async (t) => {
   const s = await siteWith(t);
   const before = (await s.guest.get('/')).body;
   assert.match(before, /<nav[\s\S]*href="\/groups"[\s\S]*Do you run a Facebook or Instagram group/);
@@ -117,7 +117,7 @@ it('invites groups on the front page, below the ones that are there', async (t) 
   await s.member.post('/groups/add', REQUEST);
   await s.admin.post('/admin/groups/1/approve');
   const after = (await s.guest.get('/')).body;
-  assert.match(after, /href="\/groups"[\s\S]*Groups that share[\s\S]*>IC<[\s\S]*Do you run a Facebook/);
+  assert.match(after, /href="\/groups"[\s\S]*Do you run a Facebook[\s\S]*Groups that share[\s\S]*>IC</);
 });
 
 it('takes 3 groups a day from one person, and does not count mistakes', async (t) => {

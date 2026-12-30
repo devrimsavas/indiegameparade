@@ -5,9 +5,23 @@
     <% if (banner) { %><img class="painting" src="/assets/banner.webp" alt="">
     <% } else if (covers.length > 3) { %><div class="march" aria-hidden="true"><% covers.slice(0, 7).forEach((g) => { %><span><img src="/pictures/<%= g.picture %>-small.webp" alt=""></span><% }) %></div><% } %>
     <div class="words">
-      <h1>Every indie game deserves to be seen</h1>
+      <h1>A place where indie games don't get lost</h1>
       <p>In social feeds a new game is gone in a day or two. Here you can still find it.</p>
+      <ul class="promise"><% ['No comments', 'No ratings', 'No rankings'].forEach((t) => { %><li><%- icon('check') %><%= t %></li><% }) %></ul>
+      <a class="why" href="/why">Why I made this site<%- icon('arrow') %></a>
     </div>
+  </section>
+
+  <section class="backers">
+    <div class="join">
+      <span class="social" aria-hidden="true"><%- icon('facebook') %><%- icon('instagram') %></span>
+      <div><h2>Do you run a Facebook or Instagram group?</h2><p>Share Indie Game Parade there and your group's name and emblem appear right here. No money, no costs.</p></div>
+      <a class="button" href="/groups"><%- icon('plus') %>Show my group here</a>
+    </div>
+    <% if (groups.length) { %>
+    <h2 class="label">Groups that share the parade</h2>
+    <ul><% groups.forEach((g) => { %><li><a href="<%= g.url %>" rel="ugc noopener" title="Visit <%= g.name %>"><%- include('partials/emblem', { group: g }) %><span><%= g.name %></span></a></li><% }) %><% if (moreGroups) { %><li><a href="/groups"><span>See all groups</span></a></li><% } %></ul>
+    <% } %>
   </section>
 
   <% if (newest.length) { %>
@@ -47,19 +61,7 @@
     <% if (testing.length) { %><%- include('partials/testing', { games: testing }) %><% } else { %><p class="empty">Nobody is looking for testers right now. If your game needs some, tick "I'm looking for testers" when you add it.</p><% } %>
   </section>
 
-  <section class="backers">
-    <% if (groups.length) { %>
-    <div class="head"><h2>Groups that share the parade</h2><% if (moreGroups) { %><a class="button" href="/groups">See all groups<%- icon('arrow') %></a><% } %></div>
-    <ul><% groups.forEach((g) => { %><li><a href="<%= g.url %>" rel="ugc noopener" title="Visit <%= g.name %>"><%- include('partials/emblem', { group: g }) %><span><%= g.name %></span></a></li><% }) %></ul>
-    <% } %>
-    <div class="join">
-      <span class="social" aria-hidden="true"><%- icon('facebook') %><%- icon('instagram') %></span>
-      <div><h2>Do you run a Facebook or Instagram group?</h2><p>Share Indie Game Parade there and your group's name and emblem appear right here. No money, no costs.</p></div>
-      <a class="button" href="/groups"><%- icon('plus') %>Show my group here</a>
-    </div>
-  </section>
-
-  <section class="call"><div><h2>No comments. No ratings. No rankings.</h2><p>This site is made for the people who make games, and every game gets the same chance. Something missing or broken? Tell me.</p></div><div class="row"><a class="button" href="/why">Why I made this site</a><a class="button" href="/feedback"><%- icon("chat") %>Send feedback</a></div></section>
+  <section class="call"><div><h2>This site is made for you, the developers</h2><p>Something missing or broken? Tell me, and let's make it better together.</p></div><a class="button" href="/feedback"><%- icon("chat") %>Send feedback</a></section>
 </div>
 <script src="/assets/view.js" defer></script>
 <script src="/assets/newest.js" defer></script>
