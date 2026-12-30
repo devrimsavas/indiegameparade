@@ -19,6 +19,8 @@ import { readUpload, uploadedFiles as files } from '../upload.js';
 const HOUR = 3_600_000;
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
+const PICKS = 4; // random games beside the newest ones
+
 export function gameRoutes(db: DB, config: Config, store: PictureStore): Router {
   const router = Router();
   const addsPerIp = rateLimiter(20, HOUR);
@@ -72,10 +74,10 @@ export function gameRoutes(db: DB, config: Config, store: PictureStore): Router 
   router.get('/pick', (req, res) => {
     const me = viewer(req);
     const newest = newestOf(recentGames(db, me)).map((g) => g.id);
-    const seen = line(req.query.seen).split('.').slice(0, 5).map(Number).filter(Number.isInteger);
-    const games = otherGames(db, me, [...newest, ...seen], 5);
-    if (games.length < 5) games.push(...otherGames(db, me, [...newest, ...games.map((g) => g.id)], 5 - games.length));
-    res.render('partials/five', { games });
+    const seen = line(req.query.seen).split('.').slice(0, PICKS).map(Number).filter(Number.isInteger);
+    const games = otherGames(db, me, [...newest, ...seen], PICKS);
+    if (games.length < PICKS) games.push(...otherGames(db, me, [...newest, ...games.map((g) => g.id)], PICKS - games.length));
+    res.render('partials/picks', { games });
   });
 
   router.get('/', (req, res) => {
@@ -84,7 +86,7 @@ export function gameRoutes(db: DB, config: Config, store: PictureStore): Router 
     const out = (g: { dev_status: string | null }): boolean => g.dev_status !== 'in_development';
     const recent = recentGames(db, me);
     const newest = newestOf(recent);
-    const random = otherGames(db, me, newest.map((g) => g.id), 5);
+    const random = otherGames(db, me, newest.map((g) => g.id), PICKS);
     res.render('home', {
       title: 'Indie Game Parade', ...finder(), newest, random, more: recent.filter((g) => !newest.includes(g)).slice(0, 12),
       testing: gamesWantingTesters(db, me).filter(out).slice(0, 2), ...frontGroups(db),

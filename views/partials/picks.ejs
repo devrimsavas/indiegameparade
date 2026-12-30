@@ -1,0 +1,2 @@
+<%# A row of games picked at random. The button above it asks the server for this part again. %>
+<div class="picks"><% games.forEach((g) => { %><a href="/games/<%= encodeURIComponent(g.slug) %>" data-id="<%= g.id %>"><img src="/pictures/<%= g.picture %>-small.webp" alt=""><b><%= g.title %></b><span><%= g.genre %></span></a><% }) %></div>

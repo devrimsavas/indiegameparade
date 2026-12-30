@@ -13,6 +13,7 @@
   </section>
 
   <% if (newest.length) { %>
+  <div class="lead-row<%= random.length ? '' : ' alone' %>">
   <section class="newest" aria-labelledby="newest" data-newest>
     <div class="head"><h2 id="newest">Just added</h2></div>
     <div class="track" data-track>
@@ -29,6 +30,13 @@
       <button class="button" type="button" data-pause></button>
     </div>
   </section>
+  <% if (random.length) { %>
+  <section class="aside">
+    <div class="head"><h2>Picked at random</h2><a class="button" href="/random" data-pick><%- icon('shuffle') %>Pick random</a></div>
+    <%- include('partials/picks', { games: random }) %>
+  </section>
+  <% } %>
+  </div>
   <% } %>
 
   <section class="backers">
@@ -42,13 +50,6 @@
     <ul><% groups.forEach((g) => { %><li><a href="<%= g.url %>" rel="ugc noopener" title="Visit <%= g.name %>"><%- include('partials/emblem', { group: g }) %><span><%= g.name %></span></a></li><% }) %><% if (moreGroups) { %><li><a href="/groups"><span>See all groups</span></a></li><% } %></ul>
     <% } %>
   </section>
-
-  <% if (random.length) { %>
-  <section>
-    <div class="head"><h2>Picked at random</h2><a class="button" href="/random" data-pick><%- icon('shuffle') %>Pick random</a></div>
-    <%- include('partials/five', { games: random }) %>
-  </section>
-  <% } %>
 
   <% if (more.length) { %>
   <section>
