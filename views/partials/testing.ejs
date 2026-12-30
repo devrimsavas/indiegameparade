@@ -1,0 +1,13 @@
+<%# Games that look for testers, with a button to test each one. %>
+<div class="testing">
+  <% games.forEach((g) => { const link = `/games/${encodeURIComponent(g.slug)}`; %><article>
+    <a class="cover" href="<%= link %>" tabindex="-1" aria-hidden="true"><% if (g.picture) { %><img src="/pictures/<%= g.picture %>-small.webp" alt="" loading="lazy"><% } else { %><span class="no-picture">Picture waiting for review</span><% } %></a>
+    <div>
+      <h3><a href="<%= link %>"><%= g.title %></a></h3><a class="by" href="/games?creator=<%= encodeURIComponent(g.creator_slug) %>"><%= g.creator %></a>
+      <p><%= g.summary %></p>
+      <% if (g.test_note) { %><p class="ask"><%= g.test_note %></p><% } %>
+      <div class="tags"><span><%= g.genre %></span><% if (g.platforms.length) { %><span><%= g.platforms.map((p) => PLATFORMS[p]).join(', ') %></span><% } %></div>
+    </div>
+    <a class="button go big" href="<%= link %>/test" aria-label="Test <%= g.title %>"><%- icon('check') %>Test this game</a>
+  </article><% }) %>
+</div>

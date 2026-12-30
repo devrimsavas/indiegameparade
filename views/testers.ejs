@@ -1,0 +1,17 @@
+<%- include('partials/top') %>
+<div class="wrap page">
+  <div class="head"><div><h1>Testers wanted</h1><p><%= games.length ? "The people who made these games need someone to try them. Pick one, play it, and tell them how it went. You don't need an account." : 'Making a game and need someone to try it? This is where people find it, play it, and tell you how it went.' %></p></div></div>
+  <% if (games.length) { %>
+  <%- include('partials/testing', { games }) %>
+  <% } %>
+  <div class="how">
+    <div><h2>Do you need testers for your game?</h2>
+      <ol><li>Add your game, or open one you already added.</li><li>Tick "I'm looking for testers".</li><li>It is on this page for <%= days %> days.</li><li>The answers wait for you under "My tested games". Only you can read them.</li></ol>
+      <a class="button" href="<%= user ? '/my-list' : '/add' %>"><%- icon('plus') %><%= user ? 'Pick one of my games' : 'Add your game' %></a></div>
+    <div><h2>What testers are asked</h2>
+      <ul><% questions.forEach((q) => { %><li><%= q.text %></li><% }) %><li>And room for a free comment</li></ul>
+      <p>This list grows with your help. What would you want to ask your testers?</p>
+      <a class="button" href="/feedback"><%- icon('chat') %>Suggest a question</a></div>
+  </div>
+</div>
+<%- include('partials/bottom') %>

@@ -1,0 +1,71 @@
+<%- include("partials/top") %>
+<% const at = (g) => `/games/${encodeURIComponent(g.slug)}`; %>
+<div class="wrap page home">
+  <section class="banner<%= banner ? ' painted' : '' %>">
+    <% if (banner) { %><img class="painting" src="/assets/banner.webp" alt="">
+    <% } else if (covers.length > 3) { %><div class="march" aria-hidden="true"><% covers.slice(0, 7).forEach((g) => { %><span><img src="/pictures/<%= g.picture %>-small.webp" alt=""></span><% }) %></div><% } %>
+    <div class="words">
+      <h1>Every indie game deserves to be seen</h1>
+      <p>In social feeds a new game is gone in a day or two. Here you can still find it.</p>
+      <div class="row"><a class="button go big" href="/add"><%- icon('plus') %>Add your game</a><a class="button big" href="/games">Browse all games</a></div>
+    </div>
+  </section>
+
+  <% if (newest.length) { %>
+  <section class="newest" aria-label="The newest games" data-newest>
+    <div class="stage">
+      <% newest.forEach((g, i) => { %><article class="slide"<%= i ? '' : ' data-on' %>>
+        <a class="screen" href="<%= at(g) %>" tabindex="-1" aria-hidden="true"><img class="blur" src="/pictures/<%= g.picture %>-small.webp" alt=""<%= i ? ' loading="lazy"' : '' %>><img src="/pictures/<%= g.picture %>.webp" alt=""<%= i ? ' loading="lazy"' : '' %>></a>
+        <div class="told">
+          <h2><%= g.title %></h2>
+          <p class="from">by <a class="by" href="/games?creator=<%= encodeURIComponent(g.creator_slug) %>"><%= g.creator %></a></p>
+          <p class="summary"><%= g.summary %></p>
+          <div class="tags"><% if (g.dev_status === 'in_development') { %><span class="wanted">In development</span><% } %><span><%= g.genre %></span><% if (g.price_type) { %><span><%= PRICES[g.price_type] %></span><% } %><% if (g.platforms.length) { %><span><%= g.platforms.map((p) => PLATFORMS[p]).join(', ') %></span><% } %></div>
+          <a class="button go big" href="<%= at(g) %>">See the game<%- icon('arrow') %></a>
+        </div>
+      </article><% }) %>
+    </div>
+    <div class="head"><h2>Just joined</h2><button class="button" type="button" data-pause hidden></button></div>
+    <div class="line"><% newest.forEach((g, i) => { %><a href="<%= at(g) %>"<%= i ? '' : ' data-on' %>><img src="/pictures/<%= g.picture %>-small.webp" alt=""><span><%= g.title %></span></a><% }) %></div>
+  </section>
+  <% } %>
+
+  <%- include('partials/finder') %>
+
+  <% if (more.length) { %>
+  <section>
+    <div class="head"><h2><%= newest.length ? 'More games' : 'Recently added' %></h2><div class="row"><%- include('partials/sort') %><%- include('partials/view-switch') %></div></div>
+    <%- include('partials/games', { games: more }) %>
+    <p class="center"><a class="button big" href="/games">Browse all games<%- icon("arrow") %></a></p>
+  </section>
+  <% } else if (!newest.length) { %>
+  <p class="empty">The parade is still empty. Be the first to add a game.</p>
+  <% } %>
+
+  <section>
+    <div class="head"><div><h2>In development</h2><p>Still being made. Save one and come back when it is out.</p></div><div class="row"><a class="button" href="/add?status=in_development"><%- icon('plus') %>Add a game you are making</a><% if (making.length) { %><a class="button" href="/in-development">See them all<%- icon('arrow') %></a><% } %></div></div>
+    <% if (making.length) { %><%- include('partials/games', { games: making }) %><% } else { %><p class="empty">Working on a game? Show it here before it is out. A picture and a name are enough to start.</p><% } %>
+  </section>
+
+  <section>
+    <div class="head"><div><h2>Testers wanted</h2><p>Play a game before others do and tell the person who made it how it went.</p></div><a class="button" href="/testers"><%= testing.length ? 'See them all' : 'How it works' %><%- icon('arrow') %></a></div>
+    <% if (testing.length) { %><%- include('partials/testing', { games: testing }) %><% } else { %><p class="empty">Nobody is looking for testers right now. If your game needs some, tick "I'm looking for testers" when you add it.</p><% } %>
+  </section>
+
+  <section class="backers">
+    <% if (groups.length) { %>
+    <div class="head"><h2>Groups that share the parade</h2><% if (moreGroups) { %><a class="button" href="/groups">See all groups<%- icon('arrow') %></a><% } %></div>
+    <ul><% groups.forEach((g) => { %><li><a href="<%= g.url %>" rel="ugc noopener" title="Visit <%= g.name %>"><%- include('partials/emblem', { group: g }) %><span><%= g.name %></span></a></li><% }) %></ul>
+    <% } %>
+    <div class="join">
+      <span class="social" aria-hidden="true"><%- icon('facebook') %><%- icon('instagram') %></span>
+      <div><h2>Do you run a Facebook or Instagram group?</h2><p>Share Indie Game Parade there and your group's name and emblem appear right here. No money, no costs.</p></div>
+      <a class="button big" href="/groups"><%- icon('plus') %>Show my group here</a>
+    </div>
+  </section>
+
+  <section class="call"><div><h2>No comments. No ratings. No rankings.</h2><p>This site is made for the people who make games, and every game gets the same chance. Something missing or broken? Tell me.</p></div><div class="row"><a class="button big" href="/why">Why I made this site</a><a class="button big" href="/feedback"><%- icon("chat") %>Send feedback</a></div></section>
+</div>
+<script src="/assets/view.js" defer></script>
+<script src="/assets/newest.js" defer></script>
+<%- include('partials/bottom') %>

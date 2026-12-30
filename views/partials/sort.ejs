@@ -1,0 +1,6 @@
+<%# Works as soon as it is changed. Everything already chosen stays. %>
+<form class="sort" action="/games" data-auto-submit>
+  <% Object.entries(filters).forEach(([k, v]) => [v].flat().filter(Boolean).forEach((one) => { %><input type="hidden" name="<%= k %>" value="<%= one %>"><% })); %>
+  <label>Sort by<select name="sort"><% Object.entries(SORTS).forEach(([k, l]) => { %><option value="<%= k %>"<%= k === sort ? ' selected' : '' %>><%= l %></option><% }) %></select></label>
+  <noscript><button class="button">Sort</button></noscript>
+</form>

@@ -1,0 +1,216 @@
+// Everything that reads and writes games.
+import type { DB } from './db.js';
+import type { GameForm, GameInput } from './gameForm.js';
+import { findOrAddGroup } from './groups.js';
+import { ENGINES, plannedFor, type Sort } from './labels.js';
+import type { Picture } from './pictures.js';
+import { isTesting, setTesting, testingSince } from './testing.js';
+import { fold, slugify } from './text.js';
+import { hash, secret } from './users.js';
+
+export interface GameCard {
+  id: number; slug: string; title: string; summary: string; price_type: string | null; created_at: string;
+  dev_status: string | null; planned_release: string | null;
+  genre: string; creator: string; creator_slug: string; platforms: string[]; picture: string | null; waiting: boolean; rejected: boolean; saved: boolean; testing: boolean; test_note: string;
+}
+export interface Shot { id: number; file: string; width: number; height: number; status: 'pending' | 'approved' | 'rejected'; reject_reason: string | null; replaces_id: number | null }
+/** Several choices of one kind mean "any of these", different kinds must all fit. */
+export interface Filters {
+  q?: string; creator?: string; group?: string; since?: string; testers?: string;
+  genre?: string[]; platform?: string[]; price?: string[]; store?: string[]; status?: string[]; session?: string[]; engine?: string[];
+}
+export type ManyFilter = 'genre' | 'platform' | 'price' | 'store' | 'status' | 'session' | 'engine';
+export interface GameRow {
+  id: number; user_id: number; genre_id: number; slug: string; title: string; summary: string; about: string; dev_status: string | null; price_type: string | null;
+  engine: string | null; language: string | null; release_date: string | null; planned_release: string | null; video: string | null; session_length: string | null; testers_wanted_at: string | null; test_note: string; test_url: string | null; created_at: string; hidden_at: string | null; genre: string; genre_slug: string; creator: string; creator_slug: string;
+}
+
+export const PER_PAGE = 24;
+const now = (): string => new Date().toISOString();
+
+const cardSql = (games: string, pictures: string): string => `
+  SELECT g.id, g.slug, g.title, g.summary, g.price_type, g.dev_status, g.planned_release, g.created_at, g.testers_wanted_at, g.test_note, gr.name AS genre, u.name AS creator, u.slug AS creator_slug,
+    (SELECT group_concat(platform) FROM game_platforms WHERE game_id = g.id) AS platforms,
+    (SELECT file FROM ${pictures} WHERE game_id = g.id ORDER BY position, id LIMIT 1) AS picture,
+    EXISTS (SELECT 1 FROM screenshots WHERE game_id = g.id AND status = 'pending') AS waiting,
+    EXISTS (SELECT 1 FROM current_screenshots WHERE game_id = g.id AND status = 'rejected') AS rejected,
+    EXISTS (SELECT 1 FROM saved_games WHERE game_id = g.id AND user_id = @viewer) AS saved
+  FROM ${games} g JOIN users u ON u.id = g.user_id JOIN genres gr ON gr.id = g.genre_id`;
+const PUBLIC_CARD = cardSql('public_games', 'public_screenshots');
+const OWN_CARD = cardSql('games', 'current_screenshots');
+
+function cards(db: DB, sql: string, params: Record<string, unknown>): GameCard[] {
+  return (db.prepare(sql).all(params) as (Omit<GameCard, 'platforms' | 'testing'> & { platforms: string | null; testers_wanted_at: string | null })[])
+    .map((c) => ({ ...c, platforms: c.platforms?.split(',') ?? [], waiting: Boolean(c.waiting), rejected: Boolean(c.rejected), saved: Boolean(c.saved), testing: isTesting(c.testers_wanted_at) }));
+}
+
+export const genres = (db: DB) => db.prepare("SELECT id, slug, name FROM genres ORDER BY slug = 'other', name").all() as { id: number; slug: string; name: string }[];
+/** The well-known engines, and any other one that a game in the parade uses. "Godot 4.3" counts as Godot. */
+export function engines(db: DB): string[] {
+  const used = db.prepare("SELECT DISTINCT engine FROM public_games WHERE engine <> ''").pluck().all() as string[];
+  const all = new Map(ENGINES.map((e) => [fold(e), e]));
+  for (const e of used) if (!ENGINES.some((known) => fold(e) === fold(known) || fold(e).startsWith(`${fold(known)} `)) && !all.has(fold(e))) all.set(fold(e), e);
+  return [...all.values()].sort((a, b) => a.localeCompare(b, 'en'));
+}
+
+export const randomGames = (db: DB, viewer: number, limit = 12) => cards(db, `${PUBLIC_CARD} ORDER BY random() LIMIT @limit`, { viewer, limit });
+export const recentGames = (db: DB, viewer: number, limit = 50) => cards(db, `${PUBLIC_CARD} ORDER BY g.created_at DESC, g.id DESC LIMIT @limit`, { viewer, limit });
+export const gamesInDevelopment = (db: DB, viewer: number, limit: number) => cards(db, `${PUBLIC_CARD} WHERE g.dev_status = 'in_development' ORDER BY g.created_at DESC, g.id DESC LIMIT @limit`, { viewer, limit });
+export const countGames = (db: DB) => db.prepare('SELECT count(*) FROM public_games').pluck().get() as number;
+export const gamesWantingTesters = (db: DB, viewer: number) => cards(db, `${PUBLIC_CARD} WHERE g.testers_wanted_at > @since ORDER BY g.testers_wanted_at DESC, g.id DESC LIMIT 200`, { viewer, since: testingSince() });
+export const savedGames = (db: DB, viewer: number) => cards(db, `${PUBLIC_CARD} JOIN saved_games sg ON sg.game_id = g.id AND sg.user_id = @viewer ORDER BY sg.saved_at DESC, g.id DESC`, { viewer });
+export const ownGames = (db: DB, viewer: number) => cards(db, `${OWN_CARD} WHERE g.user_id = @viewer ORDER BY g.created_at DESC, g.id DESC`, { viewer });
+
+export function searchGames(db: DB, viewer: number, f: Filters, sort: Sort, page: number) {
+  const where: string[] = [];
+  const params: Record<string, unknown> = {};
+  const add = (value: string | undefined, name: string, sql: string): void => { if (value) { where.push(sql); params[name] = value; } };
+  fold(f.q ?? '').split(/\s+/).filter(Boolean).slice(0, 8).forEach((word, i) => {
+    add(`%${word.replace(/[\\%_]/g, '\\$&')}%`, `word${i}`, `fold(g.title || ' ' || g.summary || ' ' || g.about || ' ' || u.name || ' ' || gr.name) LIKE @word${i} ESCAPE '\\'`);
+  });
+  const addAny = (values: string[] | undefined, name: string, sql: (list: string) => string): void => {
+    if (values?.length) { where.push(`(${sql(`(SELECT value FROM json_each(@${name}))`)})`); params[name] = JSON.stringify(values); }
+  };
+  addAny(f.genre, 'genre', (list) => `gr.slug IN ${list}`);
+  addAny(f.platform, 'platform', (list) => `EXISTS (SELECT 1 FROM game_platforms WHERE game_id = g.id AND platform IN ${list})`);
+  addAny(f.price, 'price', (list) => `g.price_type IN ${list}`);
+  addAny(f.store, 'store', (list) => `EXISTS (SELECT 1 FROM game_links WHERE game_id = g.id AND store IN ${list})`);
+  addAny(f.status, 'status', (list) => `g.dev_status IN ${list}`);
+  addAny(f.session, 'session', (list) => `g.session_length IN ${list}`);
+  addAny(f.engine?.map(fold), 'engine', (list) => `EXISTS (SELECT 1 FROM ${list} WHERE fold(g.engine) = value OR substr(fold(g.engine), 1, length(value) + 1) = value || ' ')`);
+  add(f.testers && testingSince(), 'testers', 'g.testers_wanted_at > @testers');
+  add(f.creator, 'creator', 'u.slug = @creator');
+  add(f.group, 'group', 'EXISTS (SELECT 1 FROM game_groups gg JOIN social_groups s ON s.id = gg.group_id WHERE gg.game_id = g.id AND s.slug = @group)');
+  add(f.since, 'since', 'g.created_at >= @since');
+  const filter = where.length ? ` WHERE ${where.join(' AND ')}` : '';
+  const total = db.prepare(`SELECT count(*) FROM public_games g JOIN users u ON u.id = g.user_id JOIN genres gr ON gr.id = g.genre_id${filter}`).pluck().get(params) as number;
+  const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+  const current = Math.min(Math.max(1, page), pages);
+  const order = { added: 'g.created_at DESC', released: 'g.release_date IS NULL, g.release_date DESC', az: 'fold(g.title)' }[sort];
+  const games = cards(db, `${PUBLIC_CARD}${filter} ORDER BY ${order}, g.id DESC LIMIT @limit OFFSET @offset`, { ...params, viewer, limit: PER_PAGE, offset: (current - 1) * PER_PAGE });
+  return { games, total, page: current, pages };
+}
+
+/** One game with everything on its page. The owner and the admin also get a hidden one. */
+export function findGame(db: DB, slug: string, viewer?: { id: number; role: string }) {
+  const game = db.prepare(`SELECT g.*, gr.name AS genre, gr.slug AS genre_slug, u.name AS creator, u.slug AS creator_slug
+    FROM games g JOIN users u ON u.id = g.user_id JOIN genres gr ON gr.id = g.genre_id WHERE g.slug = ?`).get(slug) as GameRow | undefined;
+  if (!game) return undefined;
+  const isPublic = db.prepare('SELECT 1 FROM public_games WHERE id = ?').get(game.id) !== undefined;
+  const isOwner = viewer?.id === game.user_id;
+  if (!isPublic && !isOwner && viewer?.role !== 'admin') return undefined;
+  return {
+    ...game, isPublic, isOwner,
+    saved: viewer !== undefined && db.prepare('SELECT 1 FROM saved_games WHERE user_id = ? AND game_id = ?').get(viewer.id, game.id) !== undefined,
+    platforms: db.prepare('SELECT platform FROM game_platforms WHERE game_id = ?').pluck().all(game.id) as string[],
+    links: db.prepare('SELECT store, url FROM game_links WHERE game_id = ? ORDER BY position').all(game.id) as { store: string; url: string }[],
+    groups: db.prepare('SELECT s.name, s.slug, s.url FROM social_groups s JOIN game_groups gg ON gg.group_id = s.id WHERE gg.game_id = ? ORDER BY s.name_key').all(game.id) as { name: string; slug: string; url: string | null }[],
+    pictures: ownPictures(db, game.id),
+  };
+}
+export type GamePage = NonNullable<ReturnType<typeof findGame>>;
+
+export const ownPictures = (db: DB, gameId: number) =>
+  db.prepare('SELECT id, file, width, height, status, reject_reason, replaces_id FROM current_screenshots WHERE game_id = ? ORDER BY position, id').all(gameId) as Shot[];
+
+function writeDetails(db: DB, gameId: number | bigint, game: GameInput): void {
+  for (const table of ['game_links', 'game_platforms', 'game_groups']) db.prepare(`DELETE FROM ${table} WHERE game_id = ?`).run(gameId);
+  game.links.forEach((l, i) => db.prepare('INSERT INTO game_links (game_id, store, url, position) VALUES (?, ?, ?, ?)').run(gameId, l.store, l.url, i));
+  game.platforms.forEach((p) => db.prepare('INSERT INTO game_platforms (game_id, platform) VALUES (?, ?)').run(gameId, p));
+  for (const g of game.groups) db.prepare('INSERT OR IGNORE INTO game_groups (game_id, group_id) VALUES (?, ?)').run(gameId, findOrAddGroup(db, g));
+}
+
+function freeSlug(db: DB, title: string): string {
+  const base = slugify(title) || 'game';
+  const taken = db.prepare('SELECT 1 FROM games WHERE slug = ?');
+  for (let n = 1; ; n++) {
+    const slug = n === 1 ? base : `${base}-${n}`;
+    if (!taken.get(slug)) return slug;
+  }
+}
+
+/** Adds a game and returns its slug. It is public at once, its pictures are not. */
+export function createGame(db: DB, userId: number, game: GameInput, pictures: Picture[]): string {
+  return db.transaction(() => {
+    const slug = freeSlug(db, game.title);
+    const id = db.prepare(`INSERT INTO games (user_id, genre_id, slug, title, summary, about, dev_status, price_type, engine, language, release_date, planned_release, video, session_length, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(userId, game.genreId, slug, game.title, game.summary, game.about, game.status, game.price, game.engine, game.language, game.releaseDate, game.planned ?? null, game.video ?? null, game.session ?? null, now(), now()).lastInsertRowid;
+    writeDetails(db, id, game);
+    setTesting(db, id, game.testers);
+    pictures.forEach((p) => addPicture(db, Number(id), p));
+    return slug;
+  })();
+}
+
+/** The address of the game stays the same, so links that people shared keep working. */
+export function updateGame(db: DB, id: number, game: GameInput): void {
+  db.transaction(() => {
+    db.prepare(`UPDATE games SET genre_id = ?, title = ?, summary = ?, about = ?, dev_status = ?, price_type = ?, engine = ?, language = ?, release_date = ?, planned_release = ?, video = ?, session_length = ?, updated_at = ? WHERE id = ?`)
+      .run(game.genreId, game.title, game.summary, game.about, game.status, game.price, game.engine, game.language, game.releaseDate, game.planned, game.video, game.session, now(), id);
+    writeDetails(db, id, game);
+    setTesting(db, id, game.testers);
+  })();
+}
+
+/** Deletes a game and returns the picture files that are no longer needed. */
+export function deleteGame(db: DB, id: number): string[] {
+  const files = db.prepare('SELECT file FROM screenshots WHERE game_id = ?').pluck().all(id) as string[];
+  db.prepare('DELETE FROM games WHERE id = ?').run(id);
+  return files;
+}
+
+/** A new picture always waits for approval. A replacement takes the place of the old one once approved. */
+export function addPicture(db: DB, gameId: number, picture: Picture, replaces?: number): void {
+  const position = replaces
+    ? db.prepare('SELECT position FROM screenshots WHERE id = ?').pluck().get(replaces)
+    : db.prepare('SELECT coalesce(max(position), -1) + 1 FROM screenshots WHERE game_id = ?').pluck().get(gameId);
+  db.prepare('INSERT INTO screenshots (game_id, replaces_id, file, width, height, position, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
+    .run(gameId, replaces ?? null, picture.file, picture.width, picture.height, position, now());
+}
+
+/** Removes a picture, and the older ones it replaced, so they do not come back. */
+export function removePicture(db: DB, id: number): string[] {
+  return db.prepare(`DELETE FROM screenshots WHERE id IN (
+    WITH RECURSIVE old(id) AS (SELECT ? UNION SELECT s.replaces_id FROM screenshots s JOIN old ON s.id = old.id WHERE s.replaces_id IS NOT NULL AND s.status = 'approved')
+    SELECT id FROM old) RETURNING file`).pluck().all(id) as string[];
+}
+
+export function toForm(game: GamePage): GameForm {
+  const plan = plannedFor(game.planned_release) ? game.planned_release! : ''; // a plan whose time has passed starts empty
+  return {
+    title: game.title, summary: game.summary, about: game.about, genre: String(game.genre_id), url: game.links[0]?.url ?? '', url2: game.links[1]?.url ?? '', video: game.video ?? '',
+    platforms: game.platforms, price: game.price_type ?? '', status: game.dev_status ?? '', session: game.session_length ?? '', engine: game.engine ?? '', language: game.language ?? '',
+    release: game.release_date ?? '', planYear: plan.slice(0, 4), planMonth: plan.slice(5), groups: game.groups.map((g) => g.name).join(', '),
+    testers: isTesting(game.testers_wanted_at) ? 'yes' : '', testNote: game.test_note, testUrl: game.test_url ?? '',
+  };
+}
+
+export function toggleSavedGame(db: DB, userId: number, gameId: number): void {
+  if (db.prepare('DELETE FROM saved_games WHERE user_id = ? AND game_id = ?').run(userId, gameId).changes) return;
+  db.prepare('INSERT INTO saved_games (user_id, game_id, saved_at) VALUES (?, ?, ?)').run(userId, gameId, now());
+}
+export function toggleSavedCreator(db: DB, userId: number, creatorId: number): void {
+  if (userId === creatorId || db.prepare('DELETE FROM saved_creators WHERE user_id = ? AND creator_id = ?').run(userId, creatorId).changes) return;
+  db.prepare('INSERT INTO saved_creators (user_id, creator_id, saved_at) VALUES (?, ?, ?)').run(userId, creatorId, now());
+}
+export const savedCreators = (db: DB, userId: number) => db.prepare(`SELECT u.name, u.slug, (SELECT count(*) FROM public_games WHERE user_id = u.id) AS games
+  FROM saved_creators sc JOIN users u ON u.id = sc.creator_id WHERE sc.user_id = ? AND u.blocked_at IS NULL ORDER BY u.name_key`).all(userId) as { name: string; slug: string; games: number }[];
+export const findCreator = (db: DB, slug: string, viewer: number) => db.prepare(`SELECT id, name, slug, EXISTS (SELECT 1 FROM saved_creators WHERE user_id = ? AND creator_id = users.id) AS saved
+  FROM users WHERE slug = ? AND blocked_at IS NULL`).get(viewer, slug) as { id: number; name: string; slug: string; saved: number } | undefined;
+
+// Games filled in before signing in.
+export function createDraft(db: DB, game: GameInput, pictures: Picture[]): string {
+  const id = secret();
+  db.prepare('INSERT INTO drafts (id_hash, form, pictures, expires_at) VALUES (?, ?, ?, ?)').run(hash(id), JSON.stringify(game), JSON.stringify(pictures), new Date(Date.now() + 86_400_000).toISOString());
+  return id;
+}
+/** The hash of a draft that can still be published, or null. */
+export function findDraft(db: DB, id: string): string | null {
+  return (id && (db.prepare('SELECT id_hash FROM drafts WHERE id_hash = ? AND expires_at > ?').pluck().get(hash(id), now()) as string | undefined)) || null;
+}
+export function publishDraft(db: DB, idHash: string, userId: number): string | null {
+  return db.transaction(() => {
+    const draft = db.prepare('DELETE FROM drafts WHERE id_hash = ? AND expires_at > ? RETURNING form, pictures').get(idHash, now()) as { form: string; pictures: string } | undefined;
+    return draft ? createGame(db, userId, JSON.parse(draft.form) as GameInput, JSON.parse(draft.pictures) as Picture[]) : null;
+  })();
+}

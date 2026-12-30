@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title === 'Indie Game Parade' ? title : title + ' - Indie Game Parade' %></title>
+  <% if (locals.description) { %>
+  <meta name="description" content="<%= description %>">
+  <link rel="canonical" href="<%= pageUrl %>">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Indie Game Parade">
+  <meta property="og:title" content="<%= title %>">
+  <meta property="og:description" content="<%= description %>">
+  <meta property="og:url" content="<%= pageUrl %>">
+  <% if (shareImage) { %><meta property="og:image" content="<%= shareImage %>"><meta name="twitter:card" content="summary_large_image"><% } %>
+  <% } %>
+  <script src="/assets/theme.js"></script>
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="/"><%- include('logo') %>Indie Game Parade</a>
+    <form class="search" action="/games" role="search">
+      <%- icon('search') %><input name="q" type="search" aria-label="Search games" placeholder="Search games and creators" value="<%= locals.q ?? '' %>">
+    </form>
+    <button class="nav menu" id="menu" type="button" aria-expanded="false" aria-controls="main-menu"><%- icon('list') %>Menu</button>
+    <nav id="main-menu" aria-label="Main">
+      <a class="nav" href="/games"<% if (here === '/games') { %> aria-current="page"<% } %>>All games</a>
+      <a class="nav" href="/in-development"<% if (here === '/in-development') { %> aria-current="page"<% } %>>In development</a>
+      <a class="nav" href="/testers"<% if (here === '/testers') { %> aria-current="page"<% } %>>Testers wanted</a>
+      <a class="nav" href="/groups"<% if (here === '/groups') { %> aria-current="page"<% } %>>Groups</a>
+      <a class="nav push" href="/my-list"<% if (here === '/my-list') { %> aria-current="page"<% } %>>My list<%= user && savedCount ? ` (${savedCount})` : '' %></a>
+      <% if (user) { %>
+        <% if (newAnswers) { %><a class="nav" href="/tested"><%= newAnswers === 1 ? '1 new answer' : `${newAnswers} new answers` %></a><% } %>
+        <% if (user.role === 'admin') { %><a class="nav" href="/admin">Admin<%= todo ? ` (${todo})` : '' %></a><% } %>
+        <a class="nav me" href="/account" title="Your account"><%= user.name %></a>
+      <% } else { %>
+        <a class="nav" href="/login">Sign in</a>
+      <% } %>
+      <button class="nav" id="theme" type="button" hidden>
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.400"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+        <span></span>
+      </button>
+    </nav>
+    <a class="button go add" href="/add" aria-label="Add your game"><%- icon("plus") %><b>Add<span> your game</span></b></a>
+  </div>
+</header>
+<main>
