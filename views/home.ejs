@@ -20,7 +20,7 @@
           <h2><%= g.title %></h2>
           <p class="from">by <a class="by" href="/games?creator=<%= encodeURIComponent(g.creator_slug) %>"><%= g.creator %></a></p>
           <p class="summary"><%= g.summary %></p>
-          <div class="tags"><% if (g.dev_status === 'in_development') { %><span class="wanted">In development</span><% } %><span><%= g.genre %></span><% if (g.price_type) { %><span><%= PRICES[g.price_type] %></span><% } %><% if (g.platforms.length) { %><span><%= g.platforms.map((p) => PLATFORMS[p]).join(', ') %></span><% } %></div>
+          <div class="tags"><span><%= g.genre %></span><% if (g.price_type) { %><span><%= PRICES[g.price_type] %></span><% } %><% if (g.platforms.length) { %><span><%= g.platforms.map((p) => PLATFORMS[p]).join(', ') %></span><% } %></div>
           <a class="button go big" href="<%= at(g) %>">See the game<%- icon('arrow') %></a>
         </div>
       </article><% }) %>
@@ -41,11 +41,6 @@
   <% } else if (!newest.length) { %>
   <p class="empty">The parade is still empty. Be the first to add a game.</p>
   <% } %>
-
-  <section>
-    <div class="head"><div><h2>In development</h2><p>Still being made. Save one and come back when it is out.</p></div><div class="row"><a class="button" href="/add?status=in_development"><%- icon('plus') %>Add a game you are making</a><% if (making.length) { %><a class="button" href="/in-development">See them all<%- icon('arrow') %></a><% } %></div></div>
-    <% if (making.length) { %><%- include('partials/games', { games: making }) %><% } else { %><p class="empty">Working on a game? Show it here before it is out. A picture and a name are enough to start.</p><% } %>
-  </section>
 
   <section>
     <div class="head"><div><h2>Testers wanted</h2><p>Play a game before others do and tell the person who made it how it went.</p></div><a class="button" href="/testers"><%= testing.length ? 'See them all' : 'How it works' %><%- icon('arrow') %></a></div>

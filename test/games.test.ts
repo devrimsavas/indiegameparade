@@ -298,7 +298,8 @@ it('lists a game that is still being made, with its plan and without a link', as
   const making = { title: 'Fog Lamp', url: '', status: 'in_development', planYear: year, planMonth: '03', release: '2020-01-01' };
   const page = await s.add(making);
   assert.match((await s.guest.get(page)).body, new RegExp(`In development</b>Planned for March ${year}`));
-  for (const list of ['/', '/in-development', '/games?status=in_development']) assert.match((await s.guest.get(list)).body, new RegExp(`Fog Lamp[\\s\\S]*Planned for March ${year}`), list);
+  assert.doesNotMatch((await s.guest.get('/')).body, /Fog Lamp/); // not on the front page
+  for (const list of ['/in-development', '/games?status=in_development']) assert.match((await s.guest.get(list)).body, new RegExp(`Fog Lamp[\\s\\S]*Planned for March ${year}`), list);
   assert.equal(s.db.prepare('SELECT release_date FROM games').pluck().get(), null);
   await s.add({ ...making, title: 'Slow Boat', planYear: '', planMonth: '' });
   assert.match((await s.guest.get('/in-development')).body, /Slow Boat[\s\S]*No release date yet[\s\S]*Fog Lamp/);

@@ -54,7 +54,7 @@ export function engines(db: DB): string[] {
 }
 
 export const randomGames = (db: DB, viewer: number, limit = 12) => cards(db, `${PUBLIC_CARD} ORDER BY random() LIMIT @limit`, { viewer, limit });
-export const recentGames = (db: DB, viewer: number, limit = 50) => cards(db, `${PUBLIC_CARD} ORDER BY g.created_at DESC, g.id DESC LIMIT @limit`, { viewer, limit });
+export const recentGames = (db: DB, viewer: number, limit = 50) => cards(db, `${PUBLIC_CARD} WHERE g.dev_status IS NOT 'in_development' ORDER BY g.created_at DESC, g.id DESC LIMIT @limit`, { viewer, limit });
 export const gamesInDevelopment = (db: DB, viewer: number, limit: number) => cards(db, `${PUBLIC_CARD} WHERE g.dev_status = 'in_development' ORDER BY g.created_at DESC, g.id DESC LIMIT @limit`, { viewer, limit });
 export const countGames = (db: DB) => db.prepare('SELECT count(*) FROM public_games').pluck().get() as number;
 export const gamesWantingTesters = (db: DB, viewer: number) => cards(db, `${PUBLIC_CARD} WHERE g.testers_wanted_at > @since ORDER BY g.testers_wanted_at DESC, g.id DESC LIMIT 200`, { viewer, since: testingSince() });

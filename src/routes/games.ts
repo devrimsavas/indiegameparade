@@ -67,14 +67,14 @@ export function gameRoutes(db: DB, config: Config, store: PictureStore): Router 
 
   router.get('/', (req, res) => {
     const me = viewer(req);
+    // Games that are still being made have their own page.
+    const out = (g: { dev_status: string | null }): boolean => g.dev_status !== 'in_development';
     const recent = recentGames(db, me);
     // The big picture needs a picture. A game that waits for approval is first in the list below until then.
     const newest = recent.filter((g) => g.picture).slice(0, 5);
-    const making = gamesInDevelopment(db, me, 4);
-    const shown = new Set([...newest, ...making].map((g) => g.id));
     res.render('home', {
-      title: 'Indie Game Parade', ...finder(), newest, more: recent.filter((g) => !shown.has(g.id)).slice(0, 12), covers: recent.filter((g) => g.picture).slice(0, 14),
-      making, testing: gamesWantingTesters(db, me).slice(0, 2), ...frontGroups(db),
+      title: 'Indie Game Parade', ...finder(), newest, more: recent.filter((g) => !newest.includes(g)).slice(0, 12), covers: recent.filter((g) => g.picture).slice(0, 14),
+      testing: gamesWantingTesters(db, me).filter(out).slice(0, 2), ...frontGroups(db),
       description: 'Indie games, added by the people who made them. In social feeds a new game is gone in a day or two. Here you can still find it.', pageUrl: `${config.appUrl}/`, shareImage: `${config.appUrl}/assets/share.jpg`,
     });
   });
