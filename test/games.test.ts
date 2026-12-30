@@ -320,3 +320,15 @@ it('asks where a game plays and how far it is, and checks the plan', async (t) =
   assert.match(await refused({ status: 'in_development', planMonth: '04' }), /Choose the year too/);
   assert.match(await refused({ status: 'in_development', url: '', testers: 'yes' }), /Testers need a link/);
 });
+
+it('fills the front page: the newest five, others at random, never one in development', async (t) => {
+  const s = await siteWith(t);
+  for (let i = 1; i <= 8; i++) await s.add({ title: `Game ${i}` });
+  await s.add({ title: 'Fog Lamp', status: 'in_development' });
+  s.db.prepare("UPDATE screenshots SET status = 'approved'").run();
+  const page = (await s.guest.get('/')).body;
+  const [newest, random] = [page.match(/data-track>[\s\S]*?<\/section>/)![0], page.match(/class="five">[\s\S]*?<\/section>/)![0]];
+  assert.deepEqual([...newest.matchAll(/<h3><a[^>]*>([^<]+)/g)].map((m) => m[1]), ['Game 8', 'Game 7', 'Game 6', 'Game 5', 'Game 4']);
+  assert.deepEqual([...random.matchAll(/<b>([^<]+)/g)].map((m) => m[1]).sort(), ['Game 1', 'Game 2', 'Game 3']);
+  assert.ok(!page.includes('Fog Lamp'));
+});

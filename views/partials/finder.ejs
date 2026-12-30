@@ -25,7 +25,7 @@
     </nav>
     <div class="row">
       <a class="button" href="/random"><%- icon('shuffle') %>Random</a>
-      <button class="button" type="button" command="show-modal" commandfor="filters" aria-haspopup="dialog"><%- icon('filter') %>Filters<%= inWindow ? ` (${inWindow})` : '' %></button>
+      <button class="button" type="button" command="show-modal" commandfor="filters" aria-haspopup="dialog"><%- icon('filter') %>All filters<%= inWindow ? ` (${inWindow})` : '' %></button>
     </div>
   </div>
   <% if (chosen.length) { %>
@@ -36,7 +36,7 @@
   <form action="/games" data-filters>
     <% ['q', 'creator', 'group'].filter((k) => filters[k]).forEach((k) => { %><input type="hidden" name="<%= k %>" value="<%= filters[k] %>"><% }) %>
     <% if (sort !== 'added') { %><input type="hidden" name="sort" value="<%= sort %>"><% } %>
-    <h2 id="filters-title">Filters</h2>
+    <h2 id="filters-title">All filters</h2>
     <div class="rows">
       <% rows.forEach(([name, picture, title, help, choices]) => { %>
       <fieldset>

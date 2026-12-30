@@ -54,6 +54,9 @@ export function engines(db: DB): string[] {
 }
 
 export const randomGames = (db: DB, viewer: number, limit = 12) => cards(db, `${PUBLIC_CARD} ORDER BY random() LIMIT @limit`, { viewer, limit });
+/** A few games that are out, with a picture, and not one of those already on the page. */
+export const otherGames = (db: DB, viewer: number, skip: number[], limit: number) => cards(db, `SELECT * FROM (${PUBLIC_CARD} WHERE g.dev_status IS NOT 'in_development' AND g.id NOT IN (SELECT value FROM json_each(@skip)))
+  WHERE picture IS NOT NULL ORDER BY random() LIMIT @limit`, { viewer, limit, skip: JSON.stringify(skip) });
 export const recentGames = (db: DB, viewer: number, limit = 50) => cards(db, `${PUBLIC_CARD} WHERE g.dev_status IS NOT 'in_development' ORDER BY g.created_at DESC, g.id DESC LIMIT @limit`, { viewer, limit });
 export const gamesInDevelopment = (db: DB, viewer: number, limit: number) => cards(db, `${PUBLIC_CARD} WHERE g.dev_status = 'in_development' ORDER BY g.created_at DESC, g.id DESC LIMIT @limit`, { viewer, limit });
 /** The first pictures of these games, for the big card on the front page. */

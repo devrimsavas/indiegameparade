@@ -1,25 +1,20 @@
-# Copy to .env and change what you need. Everything is optional for local development.
+# Copy this file to .env and fill it in. The live site reads the same file.
+# On your own machine everything can stay as it is, except the admin lines if you want to see /admin.
+
+# ---- The admin: signs in at /admin with this email and password. The password needs at least 12 characters.
+ADMIN_EMAIL=
+ADMIN_PASSWORD=
+
+# ---- Email, through https://resend.com. The live site does not start without the key.
+# Leave the key empty on your own machine: the sign-in link is then printed in the terminal and nothing is sent.
+RESEND_API_KEY=
+MAIL_FROM=Indie Game Parade <noreply@indiegameparade.com>
+
+# ---- Counts visits with GoatCounter, for example https://name.goatcounter.com/count. Leave it empty on your own machine.
+GOATCOUNTER_URL=
+
+# ---- Only for your own machine. docker-compose.yml sets these for the live site, whatever is written here.
 PORT=3100
-
-# Folder for the SQLite database and uploaded pictures
-# DATA_DIR=./data
-
-# Public address of the site, used in the sign-in emails
 # APP_URL=http://localhost:3100
-
-# The account that signs in with this email is the admin
-# ADMIN_EMAIL=you@example.com
-
-# The admin signs in at /admin with that email and this password, at least 12 characters
-# ADMIN_PASSWORD=
-
-# Counts visits with GoatCounter. Leave it out on your own machine.
-# GOATCOUNTER_URL=https://name.goatcounter.com/count
-
-# Email goes through Resend. Without a key the sign-in link is printed in the terminal.
-# On the live site (docker-compose.yml) the key is required.
-# RESEND_API_KEY=re_your_api_key
-# MAIL_FROM=Indie Game Parade <noreply@example.com>
-
-# How many proxies are in front of the app (0 = none)
+# DATA_DIR=./data
 # TRUST_PROXY=0

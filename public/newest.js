@@ -1,51 +1,68 @@
-// The newest games take turns in the big picture. It stops while someone points at it, picks one, or presses Pause.
-// Without JavaScript the first one stays, and the small pictures open the games.
+// The newest games slide by, one every 6 seconds. It stops while someone points at it, picks one, or presses Pause.
+// Without JavaScript the row can still be scrolled.
 (() => {
   const box = document.querySelector('[data-newest]');
   if (!box) return;
-  const slides = [...box.querySelectorAll('.slide')];
-  const small = [...box.querySelectorAll('.line a')];
+  const track = box.querySelector('[data-track]');
+  const slides = [...track.children];
+  const dots = [...box.querySelectorAll('[data-go]')];
   const button = box.querySelector('[data-pause]');
-  let at = 0;
-  let playing = slides.length > 1 && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let held = false;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const go = (n) => {
-    at = n;
-    for (const list of [slides, small]) list.forEach((el, i) => el.toggleAttribute('data-on', i === n));
-    slides[(n + 1) % slides.length].querySelectorAll('img').forEach((img) => { img.loading = 'eager'; }); // ready before its turn
-  };
-  const label = () => {
-    const icon = playing ? 'pause' : 'play';
-    button.innerHTML = `<svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#${icon}"/></svg>${playing ? 'Pause' : 'Play'}`;
-    box.toggleAttribute('data-playing', playing);
-  };
-  button.hidden = slides.length < 2;
-  button.addEventListener('click', () => { playing = !playing; label(); });
-  small.forEach((link, i) => link.addEventListener('click', (e) => {
-    if (e.ctrlKey || e.metaKey || e.shiftKey || (i === at && !playing)) return; // picked already: open the game
+  // A click on one of a game's own pictures shows it large.
+  track.addEventListener('click', (e) => {
+    const link = e.target.closest('.shots-of a');
+    if (!link || e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault();
-    playing = false;
-    label();
-    go(i);
-  }));
-  // The game's own pictures: one click shows it large.
-  for (const link of box.querySelectorAll('.shots-of a')) link.addEventListener('click', (e) => {
-    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
-    e.preventDefault();
-    playing = false;
-    label();
+    play(false);
     const slide = link.closest('.slide');
     slide.querySelector('.sharp').src = link.href;
     slide.querySelector('.blur').src = link.firstElementChild.src;
     for (const other of link.parentElement.children) other.toggleAttribute('data-on', other === link);
   });
-  const stage = box.querySelector('.stage');
-  stage.addEventListener('pointerenter', (e) => { held = e.pointerType === 'mouse'; });
-  stage.addEventListener('pointerleave', () => { held = false; });
-  stage.addEventListener('focusin', () => { held = true; });
-  stage.addEventListener('focusout', () => { held = false; });
-  go(0);
-  label();
-  setInterval(() => { if (playing && !held && !document.hidden) go((at + 1) % slides.length); }, 6000);
+
+  let playing = false;
+  const play = (on) => {
+    playing = on;
+    button.innerHTML = `<svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#${on ? 'pause' : 'play'}"/></svg>${on ? 'Pause' : 'Play'}`;
+  };
+  if (slides.length < 2) return;
+
+  // Copies of all games behind the last one, so the row goes round without running back.
+  for (const slide of slides) {
+    const copy = slide.cloneNode(true);
+    copy.inert = true;
+    track.append(copy);
+  }
+  const all = [...track.children];
+  const place = (n) => all[n].offsetLeft - all[0].offsetLeft;
+  const now = () => all.reduce((best, _, n) => (Math.abs(place(n) - track.scrollLeft) < Math.abs(place(best) - track.scrollLeft) ? n : best), 0);
+  const jump = (n) => track.scrollTo({ left: place(n), behavior: 'instant' });
+  const mark = () => { const at = now() % slides.length; dots.forEach((dot, i) => dot.toggleAttribute('aria-current', i === at)); };
+  const go = (n) => track.scrollTo({ left: place(n), behavior: still ? 'instant' : 'smooth' });
+  const step = (by) => {
+    const at = now();
+    if (at + by < 0) { jump(at + slides.length); go(at + slides.length + by); } else go(at + by);
+  };
+  let settle;
+  track.addEventListener('scroll', () => {
+    mark();
+    clearTimeout(settle);
+    settle = setTimeout(() => { if (now() >= slides.length) jump(now() - slides.length); }, 120); // the same game, at the start of the row
+  }, { passive: true });
+
+  for (const arrow of box.querySelectorAll('[data-step]')) arrow.addEventListener('click', () => { play(false); step(Number(arrow.dataset.step)); });
+  dots.forEach((dot, i) => dot.addEventListener('click', () => { play(false); go(i); }));
+  button.addEventListener('click', () => play(!playing));
+  let held = false;
+  track.addEventListener('pointerenter', (e) => { held = e.pointerType === 'mouse'; });
+  track.addEventListener('pointerleave', () => { held = false; });
+  track.addEventListener('touchstart', () => play(false), { passive: true });
+  track.addEventListener('focusin', () => { held = true; });
+  track.addEventListener('focusout', () => { held = false; });
+
+  box.querySelector('[data-steer]').hidden = false;
+  mark();
+  play(!still);
+  setInterval(() => { if (playing && !held && !document.hidden) step(1); }, 6000);
 })();

@@ -24,23 +24,34 @@
   </section>
 
   <% if (newest.length) { %>
-  <section class="newest" aria-label="The newest games" data-newest>
-    <div class="stage">
-      <% newest.forEach((g, i) => { const own = shots.get(g.id) ?? []; %><article class="slide"<%= i ? '' : ' data-on' %>>
-        <a class="screen" href="<%= at(g) %>" tabindex="-1" aria-hidden="true"><img class="blur" src="/pictures/<%= g.picture %>-small.webp" alt=""<%= i ? ' loading="lazy"' : '' %>><img class="sharp" src="/pictures/<%= g.picture %>.webp" alt=""<%= i ? ' loading="lazy"' : '' %>></a>
+  <section class="newest" aria-labelledby="newest" data-newest>
+    <div class="head"><h2 id="newest">Just added</h2><div class="steer" data-steer hidden>
+      <button class="button" type="button" data-step="-1" aria-label="Previous game"><%- icon('back') %></button>
+      <span class="dots"><% newest.forEach((g, i) => { %><button type="button" data-go="<%= i %>" aria-label="Show <%= g.title %>"></button><% }) %></span>
+      <button class="button" type="button" data-step="1" aria-label="Next game"><%- icon('arrow') %></button>
+      <button class="button" type="button" data-pause></button>
+    </div></div>
+    <div class="track" data-track>
+      <% newest.forEach((g, i) => { const own = shots.get(g.id) ?? []; %><article class="slide">
+        <a class="screen" href="<%= at(g) %>" tabindex="-1" aria-hidden="true"><img class="blur" src="/pictures/<%= g.picture %>-small.webp" alt=""><img class="sharp" src="/pictures/<%= g.picture %>.webp" alt=""></a>
         <div class="told">
-          <p class="label"><span><%= STATUSES[g.dev_status] ?? 'New' %></span><span>Just added <b><%= i + 1 %></b> / <%= newest.length %></span></p>
-          <h2><%= g.title %></h2>
+          <p class="label"><span><%= STATUSES[g.dev_status] ?? 'New' %></span><span><%= niceDate(g.release_date ?? g.created_at) %></span></p>
+          <h3><a href="<%= at(g) %>"><%= g.title %></a></h3>
           <a class="by" href="/games?creator=<%= encodeURIComponent(g.creator_slug) %>"><%= g.creator %></a>
           <p class="summary"><%= g.summary %></p>
-          <div class="tags"><span><%= g.genre %></span><% if (g.price_type) { %><span><%= PRICES[g.price_type] %></span><% } %><% if (g.testing) { %><span>Testers wanted</span><% } %></div>
-          <dl class="about-it"><div><dt><%= g.release_date ? 'Released' : 'Added' %></dt><dd><%= niceDate(g.release_date ?? g.created_at) %></dd></div><div><dt>Plays on</dt><dd><%= g.platforms.map((p) => PLATFORMS[p]).join(', ') || 'Not told' %></dd></div></dl>
-          <% if (own.length > 1) { %><div class="shots-of"><% own.forEach((file, n) => { %><a href="/pictures/<%= file %>.webp"<%= n ? '' : ' data-on' %>><img src="/pictures/<%= file %>-small.webp" alt="Picture <%= n + 1 %> of <%= g.title %>"<%= i ? ' loading="lazy"' : '' %>></a><% }) %></div><% } %>
+          <div class="facts"><span><%= g.genre %></span><% if (g.price_type) { %><span><%= PRICES[g.price_type] %></span><% } %><% if (g.testing) { %><span>Testers wanted</span><% } %><%- include('partials/plays-on', { g }) %></div>
+          <% if (own.length > 1) { %><div class="shots-of"><% own.forEach((file, n) => { %><a href="/pictures/<%= file %>.webp"<%= n ? '' : ' data-on' %>><img src="/pictures/<%= file %>-small.webp" alt="Picture <%= n + 1 %> of <%= g.title %>"></a><% }) %></div><% } %>
           <div class="row"><a class="button go" href="<%= at(g) %>">See the game<%- icon('arrow') %></a><form method="post" action="<%= at(g) %>/save"><button class="button<%= g.saved ? ' on' : '' %>"><%- icon(g.saved ? 'saved' : 'save') %><%= g.saved ? 'Saved' : 'Save' %></button></form></div>
         </div>
       </article><% }) %>
     </div>
-    <div class="line"><% newest.forEach((g, i) => { %><a href="<%= at(g) %>"<%= i ? '' : ' data-on' %>><img src="/pictures/<%= g.picture %>-small.webp" alt=""><span><%= g.title %></span></a><% }) %><button class="button" type="button" data-pause hidden></button></div>
+  </section>
+  <% } %>
+
+  <% if (random.length) { %>
+  <section>
+    <div class="head"><h2>Picked at random</h2><a class="button" href="/random"><%- icon('shuffle') %>Show others</a></div>
+    <div class="five"><% random.forEach((g) => { %><a href="<%= at(g) %>"><img src="/pictures/<%= g.picture %>-small.webp" alt="" loading="lazy"><b><%= g.title %></b><span><%= g.genre %></span></a><% }) %></div>
   </section>
   <% } %>
 

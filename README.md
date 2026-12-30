@@ -41,18 +41,12 @@ On the server:
 ```bash
 git clone https://github.com/devrimsavas/indiegameparade.git
 cd indiegameparade
+cp sample_env.txt .env
 nano .env
 docker compose up -d --build
 ```
 
-`.env` needs these lines. The admin signs in at `/admin` with this email and password:
-
-```
-ADMIN_EMAIL=you@example.com
-ADMIN_PASSWORD=at_least_12_characters
-RESEND_API_KEY=re_your_api_key
-MAIL_FROM=Indie Game Parade <noreply@example.com>
-```
+In `.env`, fill in the admin, the Resend key and the sender. The file says what each line is for.
 
 To update: `git pull && docker compose up -d --build`. The database and the pictures are on the `indiegameparade-data` volume and stay where they are.
 
