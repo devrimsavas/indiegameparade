@@ -138,8 +138,8 @@ footer.site nav a { color: var(--ink); font-weight: 500; }
 .newest::before, .backers .join::before { content: ''; position: absolute; inset: -1px 12% auto; height: 1px; background: linear-gradient(90deg, #0000, var(--amber), #0000); opacity: .75; }
 .backers .join { position: relative; }
 .newest .head { margin-bottom: 14px; }
-.newest .track { margin-right: -20px; } /* the next game slides out under the frame */
-@media (max-width: 760px) { .newest { padding: 12px 14px 14px; } .newest .track { margin-right: -14px; } }
+.newest .track { margin-inline: -20px; }
+@media (max-width: 760px) { .newest { padding: 12px 14px 14px; } .newest .track { margin-inline: -14px; } }
 .steer { display: flex; align-items: center; gap: 8px; }
 .steer .button { min-width: 36px; padding: 0 9px; }
 .steer [data-pause] { min-width: 92px; }
@@ -147,9 +147,16 @@ footer.site nav a { color: var(--ink); font-weight: 500; }
 .dots button { width: 22px; height: 36px; padding: 0; border: 0; background: none; }
 .dots button::before { content: ''; display: block; width: 7px; height: 7px; margin: auto; border-radius: 4px; background: var(--edge); transition: width .3s, background .3s; }
 .dots button[aria-current]::before { width: 18px; background: var(--accent); }
-.track { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.track { display: flex; gap: 4px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .track::-webkit-scrollbar { display: none; }
-.slide { flex: 0 0 min(880px, 88%); scroll-snap-align: start; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); min-height: 324px; overflow: hidden; border: 1px solid var(--rim); border-radius: 8px; background: var(--card); }
+.slide { flex: 0 0 min(780px, 86%); scroll-snap-align: center; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); min-height: 324px; overflow: hidden; border: 1px solid var(--rim); border-radius: 8px; background: var(--card); }
+.slide:first-child { margin-left: 20px; }
+/* One game in the middle, the ones before and after it smaller and dimmed. They fade out before the frame ends. */
+.track[data-live] { -webkit-mask: linear-gradient(90deg, #0000, #000 var(--fade, 9%) calc(100% - var(--fade, 9%)), #0000); mask: linear-gradient(90deg, #0000, #000 var(--fade, 9%) calc(100% - var(--fade, 9%)), #0000); }
+[data-live] .slide { margin: 0; cursor: pointer; opacity: .65; transform: scale(.94); transition: transform .55s cubic-bezier(.2, .7, .2, 1), opacity .55s; }
+[data-live] .slide[data-now] { cursor: auto; opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { [data-live] .slide { transition: none; } }
+@media (max-width: 1000px) { .track { --fade: 5%; } }
 .screen { position: relative; display: block; overflow: hidden; background: #000; }
 .screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .screen .blur { inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(26px) brightness(.5); }

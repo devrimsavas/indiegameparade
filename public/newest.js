@@ -28,31 +28,39 @@
   };
   if (slides.length < 2) return;
 
-  // Copies of all games behind the last one, so the row goes round without running back.
-  for (const slide of slides) {
-    const copy = slide.cloneNode(true);
-    copy.inert = true;
-    track.append(copy);
-  }
+  // Copies of all games before the first and after the last, so the row goes round and always has a game on both sides.
+  const count = slides.length;
+  const copies = () => slides.map((slide) => { const copy = slide.cloneNode(true); copy.inert = true; return copy; });
+  track.prepend(...copies());
+  track.append(...copies());
+  track.dataset.live = '';
   const all = [...track.children];
-  const place = (n) => all[n].offsetLeft - all[0].offsetLeft;
-  const now = () => all.reduce((best, _, n) => (Math.abs(place(n) - track.scrollLeft) < Math.abs(place(best) - track.scrollLeft) ? n : best), 0);
+  let at = count;
+  const place = (n) => all[n].offsetLeft - track.offsetLeft - (track.clientWidth - all[n].offsetWidth) / 2;
   const jump = (n) => track.scrollTo({ left: place(n), behavior: 'instant' });
-  const mark = () => { const at = now() % slides.length; dots.forEach((dot, i) => dot.toggleAttribute('aria-current', i === at)); };
   const go = (n) => track.scrollTo({ left: place(n), behavior: still ? 'instant' : 'smooth' });
-  const step = (by) => {
-    const at = now();
-    if (at + by < 0) { jump(at + slides.length); go(at + slides.length + by); } else go(at + by);
+  const mark = () => {
+    at = all.reduce((best, _, n) => (Math.abs(place(n) - track.scrollLeft) < Math.abs(place(best) - track.scrollLeft) ? n : best), at);
+    all.forEach((slide, n) => slide.toggleAttribute('data-now', n % count === at % count)); // the copies too, so nothing blinks when one takes over
+    dots.forEach((dot, n) => dot.toggleAttribute('aria-current', n === at % count));
   };
-  let settle;
-  track.addEventListener('scroll', () => {
-    mark();
-    clearTimeout(settle);
-    settle = setTimeout(() => { if (now() >= slides.length) jump(now() - slides.length); }, 120); // the same game, at the start of the row
-  }, { passive: true });
+  /** Back to the same game in the middle set. Nobody sees it. */
+  const settle = () => { const home = count + (at % count); if (at !== home) { jump(home); at = home; } };
+  const step = (by) => { settle(); go(at + by); };
+  let quiet;
+  track.addEventListener('scroll', () => { mark(); clearTimeout(quiet); quiet = setTimeout(settle, 140); }, { passive: true });
+  // A click on a game at the side brings it to the middle instead of opening it.
+  track.addEventListener('click', (e) => {
+    const n = all.findIndex((slide) => { const { left, right } = slide.getBoundingClientRect(); return e.clientX >= left && e.clientX <= right; });
+    if (n < 0 || n === at || !e.detail) return;
+    e.preventDefault();
+    e.stopPropagation();
+    play(false);
+    go(n);
+  }, true);
 
   for (const arrow of box.querySelectorAll('[data-step]')) arrow.addEventListener('click', () => { play(false); step(Number(arrow.dataset.step)); });
-  dots.forEach((dot, i) => dot.addEventListener('click', () => { play(false); go(i); }));
+  dots.forEach((dot, i) => dot.addEventListener('click', () => { play(false); settle(); go(count + i); }));
   button.addEventListener('click', () => play(!playing));
   let held = false;
   track.addEventListener('pointerenter', (e) => { held = e.pointerType === 'mouse'; });
@@ -62,7 +70,9 @@
   track.addEventListener('focusout', () => { held = false; });
 
   box.querySelector('[data-steer]').hidden = false;
+  jump(at);
   mark();
+  new ResizeObserver(() => jump(at)).observe(track);
   play(!still);
   setInterval(() => { if (playing && !held && !document.hidden) step(1); }, 6000);
 })();
