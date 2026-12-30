@@ -5,7 +5,10 @@
 /* Dark is the look of the site, light is for whoever prefers it. Amber means: chosen, or the main thing to do. */
 :root { --amber: #ffb000; --lit: #ffb621; --lit-ink: #1a1000; --night: #0c0c0e; }
 :root, [data-theme=dark] { color-scheme: dark; --bg: #0c0c0e; --panel: #131316; --card: #131316; --field: #0f0f12; --rim: #27272c; --ink: #f4f4f2; --muted: #a3a3ab; --key: #0f0f12; --edge: #36363e; --soft: #1f1f24; --accent: #ffb001; --link: #ffc94d; --lit-rim: #ffb621; --glow: 0 0 18px #ffb00066; --glow-big: 0 0 30px #ffb00080; --lift: none; }
-[data-theme=light] { color-scheme: light; --bg: #c9c8c4; --panel: #d3d2ce; --card: #d3d2ce; --field: #dddcd8; --rim: #b3b2ad; --ink: #1b1b1d; --muted: #45454a; --key: #d8d7d3; --edge: #98978f; --soft: #bcbbb6; --accent: #6e3800; --link: #6e3800; --lit-rim: #a86a00; --glow: none; --glow-big: none; --lift: none; }
+/* Warm sand and linen, never white. The amber of the buttons is too light for small words on sand, so words get a darker one. */
+[data-theme=light] { color-scheme: light; --amber: #c26d00; --bg: #e8e3d9; --panel: #f4f1ea; --card: #f4f1ea; --field: #f4f1ea; --rim: #d8d1c4; --ink: #1e1b18; --muted: #665e54; --key: #f4f1ea; --edge: #c4bbab; --soft: #ded7ca; --accent: #8a4b00; --link: #8a4b00; --lit: #c26d00; --lit-ink: #140c00; --lit-rim: #c26d00; --glow: none; --glow-big: none; --lift: none; }
+[data-theme=light] header.site { background: color-mix(in srgb, var(--panel) 90%, #0000); }
+[data-theme=light] .banner { --amber: #ffb000; --lit: #ffb621; --lit-rim: #ffb621; }
 
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
@@ -44,8 +47,8 @@ header.site .wrap { display: flex; align-items: center; gap: 10px 18px; min-heig
 header.site nav { display: flex; align-items: center; }
 header.site .button, .brand { flex: none; }
 .brand { display: inline-flex; align-items: center; gap: 9px; font-size: 16px; color: var(--ink); text-decoration: none; white-space: nowrap; }
-[data-theme=light] .mark [fill="#ffb000"] { fill: #8a5200; }
-[data-theme=light] .mark [stroke="#ffb000"] { stroke: #8a5200; }
+[data-theme=light] .mark [fill="#ffb000"] { fill: #c26d00; }
+[data-theme=light] .mark [stroke="#ffb000"] { stroke: #c26d00; }
 .mark { flex: none; width: 32px; height: 32px; }
 .search { flex: 1 1 130px; max-width: 420px; margin-inline: auto; display: flex; align-items: center; gap: 9px; padding: 0 12px; border: 1px solid var(--edge); border-radius: 6px; background: var(--field); }
 .search:focus-within { border-color: var(--accent); }
@@ -67,7 +70,6 @@ header.site .button, .brand { flex: none; }
 .drop .nav:hover { background: var(--soft); }
 .add b { font-weight: inherit; }
 .add.button { box-shadow: 0 0 16px #ffb00059; }
-[data-theme=light] .button.go { --lit: #f0a80f; }
 [data-theme=light] .add.button { box-shadow: none; }
 .menu { display: none !important; }
 #theme span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
