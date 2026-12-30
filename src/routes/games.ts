@@ -5,7 +5,7 @@ import type { DB } from '../db.js';
 import { EMPTY_FORM, PLAN_YEARS, readGameForm, type Errors, type GameForm } from '../gameForm.js';
 import {
   addPicture, countGames, createDraft, createGame, deleteGame, engines, findCreator, findGame, gamesInDevelopment, gamesWantingTesters, genres, otherGames, ownGames, randomGames, recentGames, removePicture,
-  savedCreators, savedGames, searchGames, shotsOf, toForm, toggleSavedCreator, toggleSavedGame, updateGame, usedGenres, type Filters, type GameCard, type ManyFilter, type GamePage,
+  savedCreators, savedGames, searchGames, toForm, toggleSavedCreator, toggleSavedGame, updateGame, usedGenres, type Filters, type GameCard, type ManyFilter, type GamePage,
 } from '../games.js';
 import { allGroups, frontGroups } from '../groups.js';
 import { choice, PLATFORMS, PRICES, SESSIONS, SORTS, STATUSES, STORES } from '../labels.js';
@@ -86,7 +86,7 @@ export function gameRoutes(db: DB, config: Config, store: PictureStore): Router 
     const newest = newestOf(recent);
     const random = otherGames(db, me, newest.map((g) => g.id), 5);
     res.render('home', {
-      title: 'Indie Game Parade', ...finder(), newest, random, shots: shotsOf(db, newest), more: recent.filter((g) => !newest.includes(g)).slice(0, 12),
+      title: 'Indie Game Parade', ...finder(), newest, random, more: recent.filter((g) => !newest.includes(g)).slice(0, 12),
       testing: gamesWantingTesters(db, me).filter(out).slice(0, 2), ...frontGroups(db),
       description: 'Indie games, added by the people who made them. In social feeds a new game is gone in a day or two. Here you can still find it.', pageUrl: `${config.appUrl}/`, shareImage: `${config.appUrl}/assets/share.jpg`,
     });

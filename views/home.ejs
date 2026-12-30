@@ -16,17 +16,10 @@
   <section class="newest" aria-labelledby="newest" data-newest>
     <div class="head"><h2 id="newest">Just added</h2></div>
     <div class="track" data-track>
-      <% newest.forEach((g, i) => { const own = shots.get(g.id) ?? []; %><article class="slide">
-        <a class="screen" href="<%= at(g) %>" tabindex="-1" aria-hidden="true"><img class="blur" src="/pictures/<%= g.picture %>-small.webp" alt=""><img class="sharp" src="/pictures/<%= g.picture %>.webp"<% if (own[0]) { %> width="<%= own[0].width %>" height="<%= own[0].height %>"<% } %> alt=""></a>
-        <div class="told">
-          <p class="label"><span><%= STATUSES[g.dev_status] ?? 'New' %></span><span><%= niceDate(g.release_date ?? g.created_at) %></span></p>
-          <h3><a href="<%= at(g) %>"><%= g.title %></a></h3>
-          <a class="by" href="/games?creator=<%= encodeURIComponent(g.creator_slug) %>"><%= g.creator %></a>
-          <p class="summary"><%= g.summary %></p>
-          <div class="facts"><span><%= g.genre %></span><% if (g.price_type) { %><span><%= PRICES[g.price_type] %></span><% } %><% if (g.testing) { %><span>Testers wanted</span><% } %><%- include('partials/plays-on', { g }) %></div>
-          <% if (own.length > 1) { %><div class="shots-of"><% own.forEach(({ file }, n) => { %><a href="/pictures/<%= file %>.webp"<%= n ? '' : ' data-on' %>><img src="/pictures/<%= file %>-small.webp" alt="Picture <%= n + 1 %> of <%= g.title %>"></a><% }) %></div><% } %>
-          <div class="row"><a class="button go" href="<%= at(g) %>">See the game<%- icon('arrow') %></a><form method="post" action="<%= at(g) %>/save"><button class="button<%= g.saved ? ' on' : '' %>"><%- icon(g.saved ? 'saved' : 'save') %><%= g.saved ? 'Saved' : 'Save' %></button></form></div>
-        </div>
+      <% newest.forEach((g) => { %><article class="slide">
+        <a class="shot-link" href="<%= at(g) %>"><img src="/pictures/<%= g.picture %>.webp" alt="">
+          <span class="told"><% if (g.dev_status === 'demo' || g.testing) { %><small class="mark-up"><%= g.testing ? 'Testers wanted' : STATUSES[g.dev_status] %></small><% } %><h3><%= g.title %></h3><small><%= g.creator %></small><span class="summary"><%= g.summary %></span></span></a>
+        <form class="save" method="post" action="<%= at(g) %>/save"><button class="button<%= g.saved ? ' on' : '' %>" aria-label="<%= (g.saved ? 'Remove from my list: ' : 'Save to my list: ') + g.title %>" title="<%= g.saved ? 'Saved to my list' : 'Save to my list' %>"><%- icon(g.saved ? 'saved' : 'save') %></button></form>
       </article><% }) %>
     </div>
     <div class="steer" data-steer hidden>

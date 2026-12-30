@@ -59,11 +59,6 @@ export const otherGames = (db: DB, viewer: number, skip: number[], limit: number
   WHERE picture IS NOT NULL ORDER BY random() LIMIT @limit`, { viewer, limit, skip: JSON.stringify(skip) });
 export const recentGames = (db: DB, viewer: number, limit = 50) => cards(db, `${PUBLIC_CARD} WHERE g.dev_status IS NOT 'in_development' ORDER BY g.created_at DESC, g.id DESC LIMIT @limit`, { viewer, limit });
 export const gamesInDevelopment = (db: DB, viewer: number, limit: number) => cards(db, `${PUBLIC_CARD} WHERE g.dev_status = 'in_development' ORDER BY g.created_at DESC, g.id DESC LIMIT @limit`, { viewer, limit });
-/** The first pictures of these games, for the big card on the front page. */
-export function shotsOf(db: DB, games: GameCard[], limit = 4): Map<number, Pick<Shot, 'file' | 'width' | 'height'>[]> {
-  const find = db.prepare('SELECT file, width, height FROM public_screenshots WHERE game_id = ? ORDER BY position, id LIMIT ?');
-  return new Map(games.map((g) => [g.id, find.all(g.id, limit) as Pick<Shot, 'file' | 'width' | 'height'>[]]));
-}
 /** The genres that have a game. */
 export const usedGenres = (db: DB) => new Set(db.prepare('SELECT DISTINCT gr.slug FROM public_games g JOIN genres gr ON gr.id = g.genre_id').pluck().all() as string[]);
 export const countGames = (db: DB) => db.prepare('SELECT count(*) FROM public_games').pluck().get() as number;

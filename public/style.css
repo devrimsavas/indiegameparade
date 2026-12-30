@@ -145,17 +145,28 @@ footer.site nav a { color: var(--ink); font-weight: 500; }
     mask: linear-gradient(90deg, #0000, #000 25%), linear-gradient(#000 74%, #0000); mask-composite: intersect; }
 }
 
-/* The newest games slide by. The row scrolls by itself, so it also works with a finger and without JavaScript. */
-.newest { position: relative; padding: 16px 20px 12px; border: 1px solid var(--edge); border-radius: 12px; --dot: #ffffff17;
-  background: radial-gradient(50% 90px at 50% 0, #e08a3018, #0000), radial-gradient(var(--dot) 1px, #0000 1.2px) 0 0 / 14px 14px, var(--bg); }
-[data-theme=light] .newest { --dot: #0000001f; }
-/* Light that falls on the upper edge of a frame. */
-.newest::before, .backers .join::before { content: ''; position: absolute; inset: -1px 12% auto; height: 1px; background: linear-gradient(90deg, #0000, var(--amber), #0000); opacity: .75; }
-.backers .join { position: relative; }
-.newest .head { margin-bottom: 14px; }
-.newest .track { margin-inline: -20px; }
-@media (max-width: 760px) { .newest { padding: 12px 14px 8px; } .newest .track { margin-inline: -14px; } }
-.steer { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 12px; }
+/* The newest games slide by. The box is as large as the pictures in it: three on a wide screen, two or one on a smaller one.
+   The row scrolls by itself, so it also works with a finger and without JavaScript. */
+.newest .head { margin-bottom: 12px; }
+.track { --show: 3; --gap: 10px; display: flex; gap: var(--gap); padding: var(--gap); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: var(--gap); scrollbar-width: none; border: 1px solid var(--edge); border-radius: 12px; background: var(--panel); }
+.track::-webkit-scrollbar { display: none; }
+.slide { position: relative; flex: 0 0 calc((100% - (var(--show) - 1) * var(--gap)) / var(--show)); scroll-snap-align: start; overflow: hidden; border-radius: 6px; background: #000; }
+.shot-link { display: block; color: #f4f4f2; text-decoration: none; }
+.shot-link img { display: block; width: 100%; aspect-ratio: 5 / 4; object-fit: cover; object-position: top; transition: transform .5s; }
+.told { position: absolute; inset: auto 0 0; display: block; padding: 70px 62px 15px 18px; background: linear-gradient(#0000, #08080ad9 52%, #08080af2); }
+.told h3 { font-size: 18px; overflow-wrap: anywhere; }
+.told small { display: block; margin-top: 3px; font-size: 13px; color: #c4c4ca; }
+.told .mark-up { width: fit-content; margin: 0 0 7px; padding: 2px 8px; border: 1px solid #ffb621; border-radius: 4px; background: #0c0c0ecc; color: #ffb621; font-size: 12px; font-weight: 500; }
+/* One sentence about the game slides up when someone points at it. */
+.told .summary { display: grid; max-height: 0; overflow: hidden; opacity: 0; font-size: 13px; line-height: 1.45; color: #e4e4e6; transition: max-height .35s, opacity .35s, margin .35s; }
+.slide:hover .summary, .shot-link:focus-visible .summary { max-height: 80px; margin-top: 8px; opacity: 1; }
+.slide:hover .shot-link img { transform: scale(1.03); }
+.shot-link:focus-visible { outline-offset: -4px; }
+.slide .save { position: absolute; right: 12px; bottom: 14px; }
+.slide .save .button { width: 36px; min-height: 36px; padding: 0; }
+.slide .save .button:not(.on) { border-color: #ffffff33; background: #0c0c0eb3; color: #f4f4f2; }
+.slide .save .button:hover { border-color: var(--amber); }
+.steer { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 6px; }
 .steer .button { min-width: 36px; padding: 0 9px; border-color: transparent; background: none; color: var(--muted); font-size: 13px; font-weight: 400; }
 .steer .button:hover { background: var(--soft); color: var(--ink); }
 .steer [data-pause] { min-width: 92px; }
@@ -163,37 +174,10 @@ footer.site nav a { color: var(--ink); font-weight: 500; }
 .dots button { width: 22px; height: 36px; padding: 0; border: 0; background: none; }
 .dots button::before { content: ''; display: block; width: 7px; height: 7px; margin: auto; border-radius: 4px; background: var(--edge); transition: width .3s, background .3s; }
 .dots button[aria-current]::before { width: 18px; background: var(--accent); }
-.track { display: flex; gap: 4px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-.track::-webkit-scrollbar { display: none; }
-.slide { --tall: 390px; flex: 0 0 min(880px, 86%); scroll-snap-align: center; display: grid; grid-template-columns: auto minmax(0, 1fr); height: calc(var(--tall) + 2px); overflow: hidden; border: 1px solid var(--rim); border-radius: 8px; background: var(--card); }
-.slide:first-child { margin-left: 20px; }
-/* One game in the middle, the ones before and after it smaller and dimmed. They fade out before the frame ends. */
-.track[data-live] { -webkit-mask: linear-gradient(90deg, #0000, #000 var(--fade, 9%) calc(100% - var(--fade, 9%)), #0000); mask: linear-gradient(90deg, #0000, #000 var(--fade, 9%) calc(100% - var(--fade, 9%)), #0000); }
-[data-live] .slide { margin: 0; cursor: pointer; opacity: .65; transform: scale(.94); transition: transform .55s cubic-bezier(.2, .7, .2, 1), opacity .55s; }
-[data-live] .slide[data-now] { border-color: color-mix(in srgb, var(--amber) 55%, var(--edge)); cursor: auto; opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { [data-live] .slide { transition: none; } }
-@media (max-width: 1000px) { .track { --fade: 5%; } }
-/* The picture is as wide as its own shape asks for, so it fills its side of the card. */
-.screen { position: relative; display: block; overflow: hidden; background: #000; }
-.screen img { display: block; object-fit: cover; }
-.screen .sharp { position: relative; width: auto; max-width: min(580px, 46vw); height: var(--tall); }
-.screen .sharp[data-swapped] { object-fit: contain; }
-.screen .blur { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); filter: blur(26px) brightness(.5); }
-.told { display: flex; flex-direction: column; align-items: flex-start; padding: 16px 18px; }
-.told p { margin: 0; }
-.told h3 { margin-top: 14px; font-size: 18px; overflow-wrap: anywhere; }
-.told h3 a { color: var(--ink); text-decoration: none; }
-.told .by { margin-top: 3px; font-size: 13px; }
-.told .summary { margin-top: 10px; font-size: 13px; color: var(--muted); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-.told .facts { align-self: stretch; margin-top: 10px; }
-.told .row { margin-top: auto; padding-top: 14px; }
-.label { align-self: stretch; display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 400; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
-.slide .label span:first-child { padding: 2px 8px; border: 1px solid var(--accent); border-radius: 4px; color: var(--accent); font-weight: 500; }
-.shots-of { align-self: stretch; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin-top: 14px; }
-.shots-of a { overflow: hidden; border: 1px solid var(--edge); border-radius: 4px; aspect-ratio: 16 / 10; opacity: .7; }
-.shots-of a:hover, .shots-of a[data-on] { opacity: 1; border-color: var(--amber); }
-.shots-of img { display: block; width: 100%; height: 100%; object-fit: cover; }
-@media (max-width: 760px) { .slide { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; height: auto; } .screen .sharp { width: 100%; max-width: none; height: auto; aspect-ratio: 5 / 4; } .steer [data-pause] { min-width: 0; font-size: 0; gap: 0; } }
+@media (max-width: 1000px) { .track { --show: 2; } }
+@media (max-width: 640px) { .track { --show: 1; } }
+@media (hover: none) { .told .summary { max-height: 80px; margin-top: 8px; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .shot-link img, .told .summary { transition: none; } .slide:hover .shot-link img { transform: none; } }
 
 .five { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
 .five a { display: grid; align-content: start; color: var(--muted); font-size: 12px; text-decoration: none; }
@@ -318,11 +302,11 @@ dialog.filters::backdrop { background: #000b; backdrop-filter: blur(7px); }
 .how ol, .how ul { margin: 16px 0 0; padding-left: 24px; }
 .how li + li { margin-top: 8px; }
 .how .button { margin-top: 20px; }
-.home > .newest { margin-bottom: -24px; }
+.home > .newest { margin-bottom: -30px; }
 .backers .join { padding: 14px 20px; }
 .backers .join h2 { font-size: 15px; }
 .backers .join p { margin-top: 2px; font-size: 13px; }
-.backers .label { justify-content: flex-start; margin-top: 16px; }
+.backers .label { font-size: 11px; font-weight: 400; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); justify-content: flex-start; margin-top: 16px; }
 .backers ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
 .backers li a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 5px 14px 5px 6px; border: 1px solid var(--rim); border-radius: 6px; background: var(--card); color: var(--ink); font-size: 13px; font-weight: 500; text-decoration: none; }
 .backers li a > span:only-child { padding-left: 8px; }
