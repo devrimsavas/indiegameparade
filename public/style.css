@@ -131,7 +131,12 @@ footer.site nav a { color: var(--ink); font-weight: 500; }
 }
 
 /* The newest games slide by. The row scrolls by itself, so it also works with a finger and without JavaScript. */
-.newest { padding: 16px 20px 20px; border: 1px solid var(--edge); border-radius: 12px; background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 4%, #0000), #0000 45%); }
+.newest { position: relative; padding: 16px 20px 20px; border: 1px solid var(--edge); border-radius: 12px; --dot: #ffffff17;
+  background: radial-gradient(50% 90px at 50% 0, #e08a3018, #0000), radial-gradient(var(--dot) 1px, #0000 1.2px) 0 0 / 14px 14px, var(--bg); }
+[data-theme=light] .newest { --dot: #0000001f; }
+/* Light that falls on the upper edge of a frame. */
+.newest::before, .backers .join::before { content: ''; position: absolute; inset: -1px 12% auto; height: 1px; background: linear-gradient(90deg, #0000, var(--amber), #0000); opacity: .75; }
+.backers .join { position: relative; }
 .newest .head { margin-bottom: 14px; }
 .newest .track { margin-right: -20px; } /* the next game slides out under the frame */
 @media (max-width: 760px) { .newest { padding: 12px 14px 14px; } .newest .track { margin-right: -14px; } }
