@@ -329,6 +329,12 @@ it('fills the front page: the newest five, others at random, never one in develo
   const page = (await s.guest.get('/')).body;
   const [newest, random] = [page.match(/data-track>[\s\S]*?<\/section>/)![0], page.match(/class="five">[\s\S]*?<\/section>/)![0]];
   assert.deepEqual([...newest.matchAll(/<h3><a[^>]*>([^<]+)/g)].map((m) => m[1]), ['Game 8', 'Game 7', 'Game 6', 'Game 5', 'Game 4']);
+  // The button asks for another row: the ones not seen yet come first, and it is never empty.
+  const seen = s.db.prepare("SELECT id FROM games WHERE title IN ('Game 1', 'Game 2')").pluck().all().join('.');
+  const again = [...(await s.guest.get(`/pick?seen=${seen}`)).body.matchAll(/<b>([^<]+)/g)].map((m) => m[1]);
+  assert.equal(again[0], 'Game 3');
+  assert.deepEqual(again.slice(1).sort(), ['Game 1', 'Game 2']);
+  assert.equal((await s.guest.get("/pick?seen=x.'.-1")).status, 200);
   assert.deepEqual([...random.matchAll(/<b>([^<]+)/g)].map((m) => m[1]).sort(), ['Game 1', 'Game 2', 'Game 3']);
   assert.ok(!page.includes('Fog Lamp'));
 });

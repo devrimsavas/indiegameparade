@@ -16,7 +16,10 @@
     e.preventDefault();
     play(false);
     const slide = link.closest('.slide');
-    slide.querySelector('.sharp').src = link.href;
+    const picture = slide.querySelector('.sharp');
+    picture.style.width = `${picture.offsetWidth}px`; // the card keeps its shape, whatever the next picture looks like
+    picture.dataset.swapped = '';
+    picture.src = link.href;
     slide.querySelector('.blur').src = link.firstElementChild.src;
     for (const other of link.parentElement.children) other.toggleAttribute('data-on', other === link);
   });

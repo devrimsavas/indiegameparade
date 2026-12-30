@@ -5,7 +5,7 @@ import type { DB } from '../db.js';
 import { EMPTY_FORM, PLAN_YEARS, readGameForm, type Errors, type GameForm } from '../gameForm.js';
 import {
   addPicture, countGames, createDraft, createGame, deleteGame, engines, findCreator, findGame, gamesInDevelopment, gamesWantingTesters, genres, otherGames, ownGames, randomGames, recentGames, removePicture,
-  savedCreators, savedGames, searchGames, shotsOf, toForm, toggleSavedCreator, toggleSavedGame, updateGame, usedGenres, type Filters, type ManyFilter, type GamePage,
+  savedCreators, savedGames, searchGames, shotsOf, toForm, toggleSavedCreator, toggleSavedGame, updateGame, usedGenres, type Filters, type GameCard, type ManyFilter, type GamePage,
 } from '../games.js';
 import { allGroups, frontGroups } from '../groups.js';
 import { choice, PLATFORMS, PRICES, SESSIONS, SORTS, STATUSES, STORES } from '../labels.js';
@@ -65,13 +65,25 @@ export function gameRoutes(db: DB, config: Config, store: PictureStore): Router 
     };
   };
 
+  // The big cards need a picture. A game that waits for approval is first in the list below them until then.
+  const newestOf = (recent: GameCard[]): GameCard[] => recent.filter((g) => g.picture).slice(0, 5);
+
+  // Another row of random games for the front page: first those that were not in the row before.
+  router.get('/pick', (req, res) => {
+    const me = viewer(req);
+    const newest = newestOf(recentGames(db, me)).map((g) => g.id);
+    const seen = line(req.query.seen).split('.').slice(0, 5).map(Number).filter(Number.isInteger);
+    const games = otherGames(db, me, [...newest, ...seen], 5);
+    if (games.length < 5) games.push(...otherGames(db, me, [...newest, ...games.map((g) => g.id)], 5 - games.length));
+    res.render('partials/five', { games });
+  });
+
   router.get('/', (req, res) => {
     const me = viewer(req);
     // Games that are still being made have their own page.
     const out = (g: { dev_status: string | null }): boolean => g.dev_status !== 'in_development';
     const recent = recentGames(db, me);
-    // The big picture needs a picture. A game that waits for approval is first in the list below until then.
-    const newest = recent.filter((g) => g.picture).slice(0, 5);
+    const newest = newestOf(recent);
     const random = otherGames(db, me, newest.map((g) => g.id), 5);
     res.render('home', {
       title: 'Indie Game Parade', ...finder(), newest, random, shots: shotsOf(db, newest), more: recent.filter((g) => !newest.includes(g)).slice(0, 12),

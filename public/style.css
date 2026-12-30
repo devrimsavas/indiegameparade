@@ -164,7 +164,7 @@ footer.site nav a { color: var(--ink); font-weight: 500; }
 .dots button[aria-current]::before { width: 18px; background: var(--accent); }
 .track { display: flex; gap: 4px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .track::-webkit-scrollbar { display: none; }
-.slide { flex: 0 0 min(780px, 86%); scroll-snap-align: center; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); min-height: 290px; overflow: hidden; border: 1px solid var(--rim); border-radius: 8px; background: var(--card); }
+.slide { --tall: 390px; flex: 0 0 min(880px, 86%); scroll-snap-align: center; display: grid; grid-template-columns: auto minmax(0, 1fr); height: calc(var(--tall) + 2px); overflow: hidden; border: 1px solid var(--rim); border-radius: 8px; background: var(--card); }
 .slide:first-child { margin-left: 20px; }
 /* One game in the middle, the ones before and after it smaller and dimmed. They fade out before the frame ends. */
 .track[data-live] { -webkit-mask: linear-gradient(90deg, #0000, #000 var(--fade, 9%) calc(100% - var(--fade, 9%)), #0000); mask: linear-gradient(90deg, #0000, #000 var(--fade, 9%) calc(100% - var(--fade, 9%)), #0000); }
@@ -172,9 +172,12 @@ footer.site nav a { color: var(--ink); font-weight: 500; }
 [data-live] .slide[data-now] { border-color: color-mix(in srgb, var(--amber) 55%, var(--edge)); cursor: auto; opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { [data-live] .slide { transition: none; } }
 @media (max-width: 1000px) { .track { --fade: 5%; } }
+/* The picture is as wide as its own shape asks for, so it fills its side of the card. */
 .screen { position: relative; display: block; overflow: hidden; background: #000; }
-.screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-.screen .blur { inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(26px) brightness(.5); }
+.screen img { display: block; object-fit: cover; }
+.screen .sharp { position: relative; width: auto; max-width: min(580px, 46vw); height: var(--tall); }
+.screen .sharp[data-swapped] { object-fit: contain; }
+.screen .blur { position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); filter: blur(26px) brightness(.5); }
 .told { display: flex; flex-direction: column; align-items: flex-start; padding: 16px 18px; }
 .told p { margin: 0; }
 .told h3 { margin-top: 14px; font-size: 18px; overflow-wrap: anywhere; }
@@ -189,13 +192,18 @@ footer.site nav a { color: var(--ink); font-weight: 500; }
 .shots-of a { overflow: hidden; border: 1px solid var(--edge); border-radius: 4px; aspect-ratio: 16 / 10; opacity: .7; }
 .shots-of a:hover, .shots-of a[data-on] { opacity: 1; border-color: var(--amber); }
 .shots-of img { display: block; width: 100%; height: 100%; object-fit: cover; }
-@media (max-width: 760px) { .slide { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; } .screen { aspect-ratio: 16 / 10; } .steer [data-pause] { min-width: 0; font-size: 0; gap: 0; } }
+@media (max-width: 760px) { .slide { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; height: auto; } .screen .sharp { width: 100%; max-width: none; height: auto; aspect-ratio: 5 / 4; } .steer [data-pause] { min-width: 0; font-size: 0; gap: 0; } }
 
 .five { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
 .five a { display: grid; align-content: start; color: var(--muted); font-size: 12px; text-decoration: none; }
 .five img { display: block; width: 100%; margin-bottom: 8px; aspect-ratio: 16 / 10; border: 1px solid var(--rim); border-radius: 6px; object-fit: cover; object-position: top; }
 .five a:hover img { border-color: var(--accent); }
 .five b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); font-size: 14px; font-weight: 500; }
+.five[data-leaving] { opacity: 0; transform: translateY(6px); transition: opacity .18s, transform .18s; }
+.five[data-arriving] a { animation: arrive .45s both; }
+.five[data-arriving] a:nth-child(2) { animation-delay: 60ms; } .five[data-arriving] a:nth-child(3) { animation-delay: 120ms; } .five[data-arriving] a:nth-child(4) { animation-delay: 180ms; } .five[data-arriving] a:nth-child(5) { animation-delay: 240ms; }
+@keyframes arrive { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { .five, .five a { transition: none !important; animation: none !important; } }
 @media (max-width: 760px) { .five { display: flex; margin-right: -16px; overflow-x: auto; scrollbar-width: none; } .five a { flex: 0 0 170px; } }
 
 /* One quiet row above the games. */

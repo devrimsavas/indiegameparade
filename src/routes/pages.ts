@@ -9,7 +9,7 @@ export function pageRoutes(db: DB): Router {
   const router = Router();
   const messagesPerIp = rateLimiter(10, 3_600_000);
 
-  router.get('/why', (_req, res) => res.render('why', { title: 'Why I made this site' }));
+  router.get('/why', (_req, res) => res.render('why', { title: 'Why this site exists' }));
 
   router.get('/privacy', (_req, res) => res.render('privacy', { title: 'Privacy' }));
 
