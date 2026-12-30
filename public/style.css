@@ -500,3 +500,25 @@ dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
 .decide { margin-top: 14px; }
 .decide select { min-height: 36px; padding: 0 12px; border: 1px solid var(--edge); border-radius: 6px; background-color: var(--key); }
 @media (pointer: coarse) { input:not([type=checkbox], [type=radio]), select, textarea { font-size: 16px !important; } .button, .opt, .nav, .genres a { min-height: 42px; } }
+
+/* ---- rights */
+.guide { max-width: 860px; padding-block: 40px 72px; }
+.guide h2 { margin-top: 44px; font-size: 19px; }
+.guide h3 { font-size: 15px; }
+.guide .how { margin-top: 16px; }
+.guide .how > div { padding: 18px 22px 20px; }
+.guide .how ul { margin-top: 10px; }
+.guide ol { padding-left: 22px; }
+.guide li { margin-top: 10px; }
+.sample { display: block; width: fit-content; max-width: 100%; margin: 10px 0; padding: 10px 16px; border: 1px solid var(--edge); border-left: 3px solid var(--amber); border-radius: 4px; background: var(--panel); font-weight: 500; }
+.letter { width: 100%; padding: 18px 20px; font-weight: 400; font-size: 14px; line-height: 1.6; white-space: pre-line; }
+.stores { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 10px; margin: 18px 0; padding: 0 !important; list-style: none; }
+.stores li { margin: 0 !important; padding: 13px 16px; border: 1px solid var(--rim); border-radius: 6px; background: var(--card); line-height: 1.4; }
+.stores a { font-weight: 500; }
+.stores span { display: block; margin-top: 2px; font-size: 13px; color: var(--muted); }
+.rights { margin: 0; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.rights-part > .help { margin-top: -14px; }
+.line-out { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 14px 16px; border: 1px solid var(--edge); border-left: 3px solid var(--amber); border-radius: 6px; background: var(--bg); }
+.line-out > span { flex: 1 1 300px; }
+.line-out small { display: block; margin-bottom: 4px; font-size: 13px; color: var(--muted); }
+.line-out output { font-weight: 500; overflow-wrap: anywhere; }

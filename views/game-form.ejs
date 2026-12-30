@@ -65,6 +65,12 @@
     <div class="field extra"><label>What should they look at? (optional)<input name="testNote" maxlength="200" placeholder="For example: is level 3 too hard?" value="<%= form.testNote %>"></label><%- err('testNote') %></div>
     <div class="field extra"><label>Link for testers (optional)<input name="testUrl" type="url" maxlength="500" placeholder="https://" value="<%= form.testUrl %>"></label><p class="help">Only if they need another link than the one above, such as TestFlight, a Google Play test or a Discord server.</p><%- err('testUrl') %></div>
     </section>
+    <section class="part rights-part" data-rights data-year="<%= (game?.release_date ?? game?.created_at ?? new Date().toISOString()).slice(0, 4) %>" data-name="<%= game?.creator ?? user?.name ?? 'Your name' %>"><h2>Your rights</h2>
+    <p class="help">The game is yours from the moment you make it. Adding it here changes nothing about that. <a href="/protect-your-game" target="_blank">How to protect your game</a></p>
+    <fieldset><legend>What may others do with it?</legend><div class="opts"><% Object.entries(RIGHTS).forEach(([k, l]) => { %><label class="opt"><input type="radio" name="rights" value="<%= k %>"<%= form.rights === k ? ' checked' : '' %>><%= l %></label><% }) %></div><p class="help">Not sure? "All rights reserved" is right for most games: nobody may copy or change it without asking you.</p></fieldset>
+    <div class="field"><label>Who owns it? (optional)<input name="rightsHolder" maxlength="80" placeholder="Your real name or your studio" value="<%= form.rightsHolder %>"></label><p class="help">Shown in the copyright line. Empty means your nickname.</p><%- err('rightsHolder') %></div>
+    <div class="line-out" hidden><span><small>Your copyright line. Put it in the game too, on the title screen or in the credits.</small><output></output></span><button class="button" type="button"><%- icon('check') %>Copy</button></div>
+    </section>
     <details class="more"<%= game || errors.release || errors.engine || errors.language ? ' open' : '' %>>
       <summary>More details (optional)</summary>
       <div class="fields">

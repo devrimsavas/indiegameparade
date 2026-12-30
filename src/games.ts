@@ -22,7 +22,7 @@ export interface Filters {
 export type ManyFilter = 'genre' | 'platform' | 'price' | 'store' | 'status' | 'session' | 'engine';
 export interface GameRow {
   id: number; user_id: number; genre_id: number; slug: string; title: string; summary: string; about: string; dev_status: string | null; price_type: string | null;
-  engine: string | null; language: string | null; release_date: string | null; planned_release: string | null; video: string | null; session_length: string | null; testers_wanted_at: string | null; test_note: string; test_url: string | null; created_at: string; hidden_at: string | null; genre: string; genre_slug: string; creator: string; creator_slug: string;
+  engine: string | null; language: string | null; release_date: string | null; planned_release: string | null; video: string | null; session_length: string | null; rights: string | null; rights_holder: string | null; testers_wanted_at: string | null; test_note: string; test_url: string | null; created_at: string; hidden_at: string | null; genre: string; genre_slug: string; creator: string; creator_slug: string;
 }
 
 export const PER_PAGE = 24;
@@ -138,8 +138,8 @@ function freeSlug(db: DB, title: string): string {
 export function createGame(db: DB, userId: number, game: GameInput, pictures: Picture[]): string {
   return db.transaction(() => {
     const slug = freeSlug(db, game.title);
-    const id = db.prepare(`INSERT INTO games (user_id, genre_id, slug, title, summary, about, dev_status, price_type, engine, language, release_date, planned_release, video, session_length, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(userId, game.genreId, slug, game.title, game.summary, game.about, game.status, game.price, game.engine, game.language, game.releaseDate, game.planned ?? null, game.video ?? null, game.session ?? null, now(), now()).lastInsertRowid;
+    const id = db.prepare(`INSERT INTO games (user_id, genre_id, slug, title, summary, about, dev_status, price_type, engine, language, release_date, planned_release, video, session_length, rights, rights_holder, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(userId, game.genreId, slug, game.title, game.summary, game.about, game.status, game.price, game.engine, game.language, game.releaseDate, game.planned ?? null, game.video ?? null, game.session ?? null, game.rights ?? null, game.rightsHolder ?? null, now(), now()).lastInsertRowid;
     writeDetails(db, id, game);
     setTesting(db, id, game.testers);
     pictures.forEach((p) => addPicture(db, Number(id), p));
@@ -150,8 +150,8 @@ export function createGame(db: DB, userId: number, game: GameInput, pictures: Pi
 /** The address of the game stays the same, so links that people shared keep working. */
 export function updateGame(db: DB, id: number, game: GameInput): void {
   db.transaction(() => {
-    db.prepare(`UPDATE games SET genre_id = ?, title = ?, summary = ?, about = ?, dev_status = ?, price_type = ?, engine = ?, language = ?, release_date = ?, planned_release = ?, video = ?, session_length = ?, updated_at = ? WHERE id = ?`)
-      .run(game.genreId, game.title, game.summary, game.about, game.status, game.price, game.engine, game.language, game.releaseDate, game.planned, game.video, game.session, now(), id);
+    db.prepare(`UPDATE games SET genre_id = ?, title = ?, summary = ?, about = ?, dev_status = ?, price_type = ?, engine = ?, language = ?, release_date = ?, planned_release = ?, video = ?, session_length = ?, rights = ?, rights_holder = ?, updated_at = ? WHERE id = ?`)
+      .run(game.genreId, game.title, game.summary, game.about, game.status, game.price, game.engine, game.language, game.releaseDate, game.planned, game.video, game.session, game.rights, game.rightsHolder, now(), id);
     writeDetails(db, id, game);
     setTesting(db, id, game.testers);
   })();
@@ -185,7 +185,7 @@ export function toForm(game: GamePage): GameForm {
   return {
     title: game.title, summary: game.summary, about: game.about, genre: String(game.genre_id), url: game.links[0]?.url ?? '', url2: game.links[1]?.url ?? '', video: game.video ?? '',
     platforms: game.platforms, price: game.price_type ?? '', status: game.dev_status ?? '', session: game.session_length ?? '', engine: game.engine ?? '', language: game.language ?? '',
-    release: game.release_date ?? '', planYear: plan.slice(0, 4), planMonth: plan.slice(5), groups: game.groups.map((g) => g.name).join(', '),
+    release: game.release_date ?? '', planYear: plan.slice(0, 4), planMonth: plan.slice(5), rights: game.rights ?? '', rightsHolder: game.rights_holder ?? '', groups: game.groups.map((g) => g.name).join(', '),
     testers: isTesting(game.testers_wanted_at) ? 'yes' : '', testNote: game.test_note, testUrl: game.test_url ?? '',
   };
 }

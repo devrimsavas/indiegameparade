@@ -338,3 +338,17 @@ it('fills the front page: the newest five, others at random, never one in develo
   assert.deepEqual([...random.matchAll(/<b>([^<]+)/g)].map((m) => m[1]).sort(), ['Game 1', 'Game 2', 'Game 3']);
   assert.ok(!page.includes('Fog Lamp'));
 });
+
+it('shows whose game it is and what others may do with it', async (t) => {
+  const s = await siteWith(t);
+  const page = await s.add({ rights: 'reserved', release: '2024-05-01' });
+  assert.match((await s.guest.get(page)).body, /© 2024 mudlark\. All rights reserved\./);
+  const change = { title: 'Tin Harbor', url: 'https://mudlark.itch.io/tin-harbor', genre: '1', summary: 'Run a tiny port.', platforms: 'web', status: 'released', release: '2024-05-01' };
+  await s.owner.post(`${page}/edit`, { ...change, rights: 'open_source', rightsHolder: 'Mud & Lark <Studio>' });
+  assert.match((await s.guest.get(page)).body, /© 2024 Mud &amp; Lark &lt;Studio&gt;\. Open source, see its license\./);
+  assert.match((await s.owner.get(`${page}/edit`)).body, /name="rights" value="open_source" checked/);
+  assert.match((await s.owner.post(`${page}/edit`, { ...change, rightsHolder: 'x'.repeat(81) })).body, /under 80 characters/);
+  await s.owner.post(`${page}/edit`, { ...change, rights: 'anything' });
+  assert.match((await s.guest.get(page)).body, /© 2024 mudlark\.<|© 2024 mudlark\.\s*</);
+  assert.match((await s.guest.get('/protect-your-game')).body, /How to protect the rights to your game[\s\S]*steamcommunity\.com\/dmca/);
+});

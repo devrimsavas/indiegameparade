@@ -10,6 +10,7 @@ const PAGES: Record<string, string> = {
   '/testers': 'Indie games that need someone to try them. Pick one, play it, and tell the person who made it how it went. No account needed.',
   '/groups': 'Facebook and Instagram groups for people who make and play indie games.',
   '/why': 'Why Indie Game Parade exists: indie games disappear from social feeds in a day or two. No comments, no ratings, no rankings.',
+  '/protect-your-game': 'A short guide for indie developers: what copyright covers in a game, what to write and keep, and where to report a copy on Steam, itch.io and other stores.',
   '/privacy': 'What Indie Game Parade keeps about you, and what it does not.',
 };
 const xml = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
