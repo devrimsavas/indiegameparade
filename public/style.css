@@ -54,20 +54,32 @@ header.site .button, .brand { flex: none; }
 .nav { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 9px; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 13px; font-weight: 400; text-decoration: none; white-space: nowrap; flex: none; }
 .nav:hover, .nav[aria-current] { color: var(--ink); }
 .nav[aria-current] { text-decoration: underline var(--amber) 2px; text-underline-offset: 8px; }
-.nav.me { display: block; max-width: 120px; line-height: 36px; overflow: hidden; text-overflow: ellipsis; }
+/* Everything that is only for the person who is signed in. */
+.account { position: relative; }
+.account summary { width: auto; list-style: none; text-decoration: none; color: var(--ink); }
+.account summary::-webkit-details-marker { display: none; }
+.account summary::after { content: ''; width: 6px; height: 6px; margin: -4px 2px 0 2px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.account[open] summary::after { margin-top: 3px; transform: rotate(-135deg); }
+.me { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.news { min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--amber); color: #1a1000; font-size: 12px; font-weight: 600; line-height: 20px; text-align: center; }
+.drop { position: absolute; top: calc(100% + 10px); right: 0; min-width: 210px; padding: 6px; border: 1px solid var(--edge); border-radius: 8px; background: var(--panel); box-shadow: 0 18px 40px #0009; }
+.drop .nav { display: flex; width: 100%; }
+.drop .nav:hover { background: var(--soft); }
 .add b { font-weight: inherit; }
 .add.button { box-shadow: 0 0 16px #ffb00059; }
 [data-theme=light] .button.go { --lit: #f0a80f; }
 [data-theme=light] .add.button { box-shadow: none; }
 .menu { display: none !important; }
 #theme span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-@media (max-width: 1240px) { /* no room for the menu: it opens under a button */
+@media (max-width: 1120px) { /* no room for the menu: it opens under a button */
   header.site .wrap { flex-wrap: wrap; }
   .search { margin: 0 0 0 auto; }
   header.site nav { order: 5; flex: 0 0 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
   [data-js] .menu { display: inline-flex !important; color: var(--ink); }
   [data-js] .menu[aria-expanded=false] + nav { display: none; }
   header.site nav .nav { max-width: none; font-size: 14px; min-height: 44px; }
+  .drop { position: static; min-width: 0; margin-top: 4px; box-shadow: none; }
+  .account { grid-column: 1 / -1; order: 1; }
   #theme span { position: static; width: auto; height: auto; clip-path: none; }
 }
 @media (max-width: 700px) {
@@ -113,8 +125,11 @@ footer.site nav a { color: var(--ink); font-weight: 500; }
 .page > .alert { margin: 0; }
 .banner { position: relative; display: flex; align-items: center; min-height: 116px; padding: 22px 28px; overflow: hidden; border: 1px solid var(--rim); border-radius: 8px; background: var(--night); color: #f4f4f2; }
 .home > .banner { margin-bottom: -24px; }
-.banner .words { position: relative; z-index: 1; max-width: 520px; }
-.banner h1 { font-size: 24px; }
+.banner .words { position: relative; z-index: 1; max-width: 600px; }
+.banner h1 { font-size: 28px; }
+.banner .row { margin-top: 20px; }
+.banner .button:not(.go) { border-color: #6b5320; background: #0c0c0e99; color: #f4f4f2; }
+.banner .button:not(.go):hover { border-color: var(--amber); }
 .banner p { margin: 8px 0 0; color: #b9b9c0; }
 .banner .promise { margin-top: 14px; gap: 6px 18px; font-weight: 500; }
 .banner .promise .icon { width: 17px; height: 17px; padding: 3px; }
@@ -149,18 +164,18 @@ footer.site nav a { color: var(--ink); font-weight: 500; }
 .dots button[aria-current]::before { width: 18px; background: var(--accent); }
 .track { display: flex; gap: 4px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .track::-webkit-scrollbar { display: none; }
-.slide { flex: 0 0 min(780px, 86%); scroll-snap-align: center; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); min-height: 324px; overflow: hidden; border: 1px solid var(--rim); border-radius: 8px; background: var(--card); }
+.slide { flex: 0 0 min(780px, 86%); scroll-snap-align: center; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); min-height: 290px; overflow: hidden; border: 1px solid var(--rim); border-radius: 8px; background: var(--card); }
 .slide:first-child { margin-left: 20px; }
 /* One game in the middle, the ones before and after it smaller and dimmed. They fade out before the frame ends. */
 .track[data-live] { -webkit-mask: linear-gradient(90deg, #0000, #000 var(--fade, 9%) calc(100% - var(--fade, 9%)), #0000); mask: linear-gradient(90deg, #0000, #000 var(--fade, 9%) calc(100% - var(--fade, 9%)), #0000); }
 [data-live] .slide { margin: 0; cursor: pointer; opacity: .65; transform: scale(.94); transition: transform .55s cubic-bezier(.2, .7, .2, 1), opacity .55s; }
-[data-live] .slide[data-now] { cursor: auto; opacity: 1; transform: none; }
+[data-live] .slide[data-now] { border-color: color-mix(in srgb, var(--amber) 55%, var(--edge)); cursor: auto; opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) { [data-live] .slide { transition: none; } }
 @media (max-width: 1000px) { .track { --fade: 5%; } }
 .screen { position: relative; display: block; overflow: hidden; background: #000; }
 .screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .screen .blur { inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(26px) brightness(.5); }
-.told { display: flex; flex-direction: column; align-items: flex-start; padding: 18px 20px; }
+.told { display: flex; flex-direction: column; align-items: flex-start; padding: 16px 18px; }
 .told p { margin: 0; }
 .told h3 { margin-top: 14px; font-size: 18px; overflow-wrap: anywhere; }
 .told h3 a { color: var(--ink); text-decoration: none; }
@@ -294,7 +309,7 @@ dialog.filters::backdrop { background: #000b; backdrop-filter: blur(7px); }
 .how ol, .how ul { margin: 16px 0 0; padding-left: 24px; }
 .how li + li { margin-top: 8px; }
 .how .button { margin-top: 20px; }
-.home > .backers { margin-bottom: -24px; }
+.home > .newest { margin-bottom: -24px; }
 .backers .join { padding: 14px 20px; }
 .backers .join h2 { font-size: 15px; }
 .backers .join p { margin-top: 2px; font-size: 13px; }

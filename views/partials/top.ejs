@@ -31,13 +31,19 @@
       <a class="nav" href="/in-development"<% if (here === '/in-development') { %> aria-current="page"<% } %>>In development</a>
       <a class="nav" href="/testers"<% if (here === '/testers') { %> aria-current="page"<% } %>>Testers wanted</a>
       <a class="nav" href="/groups"<% if (here === '/groups') { %> aria-current="page"<% } %>>Groups</a>
-      <a class="nav push" href="/my-list"<% if (here === '/my-list') { %> aria-current="page"<% } %>>My list<%= user && savedCount ? ` (${savedCount})` : '' %></a>
-      <% if (user) { %>
-        <% if (newAnswers) { %><a class="nav" href="/tested"><%= newAnswers === 1 ? '1 new answer' : `${newAnswers} new answers` %></a><% } %>
-        <% if (user.role === 'admin') { %><a class="nav" href="/admin">Admin<%= todo ? ` (${todo})` : '' %></a><% } %>
-        <a class="nav me" href="/account" title="Your account"><%= user.name %></a>
+      <% if (user) { const news = newAnswers + (user.role === 'admin' ? todo : 0); %>
+      <details class="account" data-account>
+        <summary class="nav"><span class="me"><%= user.name %></span><% if (news) { %><span class="news"><%= news %><span class="hidden"> new</span></span><% } %></summary>
+        <div class="drop">
+          <a class="nav" href="/my-list">My list<%= savedCount ? ` (${savedCount})` : '' %></a>
+          <a class="nav" href="/tested">My tested games<%= newAnswers ? ` (${newAnswers} new)` : '' %></a>
+          <% if (user.role === 'admin') { %><a class="nav" href="/admin">Admin<%= todo ? ` (${todo})` : '' %></a><% } %>
+          <a class="nav" href="/account">Your account</a>
+          <form method="post" action="/logout"><button class="nav">Sign out</button></form>
+        </div>
+      </details>
       <% } else { %>
-        <a class="nav" href="/login">Sign in</a>
+      <a class="nav" href="/login">Sign in</a>
       <% } %>
       <button class="nav" id="theme" type="button" hidden>
         <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.400"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>

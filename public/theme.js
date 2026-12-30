@@ -14,6 +14,13 @@
     const menu = document.getElementById('menu');
     menu.addEventListener('click', () => { menu.setAttribute('aria-expanded', String(menu.getAttribute('aria-expanded') !== 'true')); });
 
+    // The account menu closes with Escape and with a click anywhere else.
+    const account = document.querySelector('[data-account]');
+    if (account) {
+      document.addEventListener('click', (e) => { if (!account.contains(e.target)) account.open = false; }, true);
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && account.open) { account.open = false; account.firstElementChild.focus(); } });
+    }
+
     const button = document.getElementById('theme');
     const label = () => { button.title = button.lastElementChild.textContent = root.dataset.theme === 'dark' ? 'Light mode' : 'Dark mode'; };
     button.hidden = false;

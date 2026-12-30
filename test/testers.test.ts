@@ -55,12 +55,12 @@ it('gives the answers to the creator and to nobody else', async (t) => {
   assert.equal(s.db.prepare('SELECT count(*) FROM test_answers').pluck().get(), 0);
 
   assert.match((await s.guest.post(test, { stopped: 'At the <b>crane</b>', again: 'Yes', comment: 'Nice sea.', name: 'Mehmet' })).body, /Thank you for testing/);
-  assert.match((await s.owner.get('/')).body, /1 new answer</);
+  assert.match((await s.owner.get('/')).body, /class="news">1<[\s\S]*My tested games \(1 new\)/);
   for (const who of [s.guest, s.other, s.admin]) {
     for (const page of ['/games/tin-harbor', test, '/testers', '/tested', '/admin?tab=reports']) assert.ok(!(await who.get(page)).body.includes('crane'), page);
   }
   assert.match((await s.owner.get('/tested')).body, /New<[\s\S]*Mehmet[\s\S]*Where did you stop playing\?[\s\S]*At the &lt;b&gt;crane[\s\S]*Nice sea\./);
-  assert.ok(!(await s.owner.get('/')).body.includes('new answer'));
+  assert.ok(!(await s.owner.get('/')).body.includes('class="news"'));
 
   for (const action of ['delete', 'report']) assert.equal((await s.other.post(`/tested/answers/${s.answerId()}/${action}`)).status, 404);
   assert.equal((await s.owner.post(`/tested/answers/${s.answerId()}/delete`)).status, 303);

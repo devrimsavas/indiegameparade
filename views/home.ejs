@@ -8,19 +8,8 @@
       <p>In social feeds a new game is gone in a day or two. Here you can still find it.</p>
       <ul class="promise"><% ['No comments', 'No ratings', 'No rankings'].forEach((t) => { %><li><%- icon('check') %><%= t %></li><% }) %></ul>
       <a class="why" href="/why">Why I made this site<%- icon('arrow') %></a>
+      <div class="row"><a class="button go" href="/games">Browse all games</a><a class="button" href="/add"><%- icon('plus') %>Add your game</a></div>
     </div>
-  </section>
-
-  <section class="backers">
-    <div class="join">
-      <span class="social" aria-hidden="true"><%- icon('facebook') %><%- icon('instagram') %></span>
-      <div><h2>Do you run a Facebook or Instagram group?</h2><p>Share Indie Game Parade there and your group's name and emblem appear right here. No money, no costs.</p></div>
-      <a class="button" href="/groups"><%- icon('plus') %>Show my group here</a>
-    </div>
-    <% if (groups.length) { %>
-    <h2 class="label">Groups that share the parade</h2>
-    <ul><% groups.forEach((g) => { %><li><a href="<%= g.url %>" rel="ugc noopener" title="Visit <%= g.name %>"><%- include('partials/emblem', { group: g }) %><span><%= g.name %></span></a></li><% }) %><% if (moreGroups) { %><li><a href="/groups"><span>See all groups</span></a></li><% } %></ul>
-    <% } %>
   </section>
 
   <% if (newest.length) { %>
@@ -47,6 +36,18 @@
     </div>
   </section>
   <% } %>
+
+  <section class="backers">
+    <div class="join">
+      <span class="social" aria-hidden="true"><%- icon('facebook') %><%- icon('instagram') %></span>
+      <div><h2>Do you run a Facebook or Instagram group?</h2><p>Share Indie Game Parade there and your group's name and emblem appear right here. No money, no costs.</p></div>
+      <a class="button" href="/groups"><%- icon('plus') %>Show my group here</a>
+    </div>
+    <% if (groups.length) { %>
+    <h2 class="label">Groups that share the parade</h2>
+    <ul><% groups.forEach((g) => { %><li><a href="<%= g.url %>" rel="ugc noopener" title="Visit <%= g.name %>"><%- include('partials/emblem', { group: g }) %><span><%= g.name %></span></a></li><% }) %><% if (moreGroups) { %><li><a href="/groups"><span>See all groups</span></a></li><% } %></ul>
+    <% } %>
+  </section>
 
   <% if (random.length) { %>
   <section>
