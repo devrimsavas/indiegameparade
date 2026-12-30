@@ -41,7 +41,7 @@ header.site .wrap { display: flex; align-items: center; gap: 10px 18px; min-heig
 header.site nav { display: flex; align-items: center; }
 header.site .button, .brand { flex: none; }
 .brand { display: inline-flex; align-items: center; gap: 9px; font-size: 16px; color: var(--ink); text-decoration: none; white-space: nowrap; }
-.pennant { flex: none; width: 18px; height: 21px; }
+.mark { flex: none; width: 32px; height: 32px; }
 .search { flex: 1 1 130px; max-width: 420px; margin-inline: auto; display: flex; align-items: center; gap: 9px; padding: 0 12px; border: 1px solid var(--edge); border-radius: 6px; background: var(--field); }
 .search:focus-within { border-color: var(--accent); }
 .search .icon { color: var(--muted); }
