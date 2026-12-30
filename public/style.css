@@ -10,7 +10,16 @@
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
 body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font: 14px/1.5 Inter, system-ui, sans-serif; }
-main { flex: 1 0 auto; }
+main { flex: 1 0 auto; position: relative; isolation: isolate; overflow: clip; }
+/* Warm light from both sides, and a fine grid where a wide screen would be empty. */
+main::before { content: ''; position: absolute; z-index: -2; inset: 0 0 auto; height: 1500px; background: radial-gradient(900px 700px at 4% 180px, #ffb00029, #0000 70%), radial-gradient(1000px 800px at 97% 760px, #ffb0001f, #0000 70%); }
+[data-theme=light] main::before { display: none; }
+@media (max-width: 1000px) { main::before { display: none; } }
+@media (min-width: 1560px) {
+  main::after { content: ''; position: absolute; z-index: -1; inset: 0; --thread: #ffffff0b; background: linear-gradient(var(--thread) 1px, #0000 1px) 0 0 / 100% 56px, linear-gradient(90deg, var(--thread) 1px, #0000 1px) 50% 0 / 56px 100%;
+    -webkit-mask: linear-gradient(90deg, #000 12%, #0000 30%, #0000 70%, #000 88%); mask: linear-gradient(90deg, #000 12%, #0000 30%, #0000 70%, #000 88%); }
+  [data-theme=light] main::after { --thread: #00000012; }
+}
 h1, h2, h3, .brand { line-height: 1.1; letter-spacing: -.01em; margin: 0; font-weight: 600; text-wrap: balance; }
 h1 { font-size: 22px; }
 h1 small { margin-left: 10px; font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
@@ -118,13 +127,14 @@ footer.site nav a { color: var(--ink); font-weight: 500; }
 .why { display: inline-flex; align-items: center; gap: 7px; margin-top: 14px; color: #ffc94d; font-weight: 500; text-underline-offset: 4px; }
 .why .icon { width: 15px; height: 15px; }
 .painting { position: absolute; inset: 0 0 0 auto; width: 52%; height: 100%; object-fit: cover; object-position: 50% 62%; -webkit-mask: linear-gradient(90deg, #0000, #000 22%); mask: linear-gradient(90deg, #0000, #000 22%); }
-.painted { min-height: 260px; }
-/* Until there is a painting: the games themselves march past. */
-.march { position: absolute; inset: -2px -50px -2px 42%; display: flex; gap: 6px; transform: skewX(-14deg); }
-.march span { flex: 1; overflow: hidden; }
-.march img { display: block; width: calc(100% + 60px); max-width: none; height: 100%; margin-left: -30px; object-fit: cover; transform: skewX(14deg); }
-.march::after { content: ''; position: absolute; inset: 0 0 0 -2px; background: linear-gradient(90deg, #0c0c0e 0, #0c0c0ea6 24%, #0c0c0e00 60%); }
-@media (max-width: 1000px) { .banner { padding: 22px 20px; min-height: 0; } .march { left: 0; opacity: .18; } .painted { min-height: 170px; } .painting { width: 100%; opacity: .45; } .march::after { background: none; } }
+@media (max-width: 1000px) { .banner { padding: 22px 20px; min-height: 170px; } .painting { width: 100%; opacity: .45; } }
+/* In the dark theme the banner has no box: it runs to the edges of the screen and melts into the page. */
+@media (min-width: 1001px) {
+  :root:not([data-theme=light]) .home > .banner { min-height: clamp(270px, 23vw, 390px); margin: -24px 0 -10px; padding: 0; overflow: visible; border: 0; background: none; }
+  :root:not([data-theme=light]) .painting { right: calc((100% - 100vw) / 2); left: auto; width: min(1120px, 58vw); object-position: 50% 56%;
+    -webkit-mask: linear-gradient(90deg, #0000, #000 25%), linear-gradient(#000 74%, #0000); -webkit-mask-composite: source-in;
+    mask: linear-gradient(90deg, #0000, #000 25%), linear-gradient(#000 74%, #0000); mask-composite: intersect; }
+}
 
 /* The big card: the picture speaks, everything next to it stays quiet. */
 .newest { display: grid; gap: 10px; }

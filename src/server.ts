@@ -1,5 +1,4 @@
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
-import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { Config } from './config.js';
 import type { DB } from './db.js';
@@ -32,7 +31,7 @@ export function createServer(db: DB, config: Config, sendMail: SendMail, picture
   app.set('view engine', 'ejs');
   // A picture from public/icons.svg. It only decorates: the words next to it say the same.
   const icon = (name: string): string => `<svg class="icon" aria-hidden="true"><use href="/assets/icons.svg#${encodeURIComponent(name)}"/></svg>`;
-  Object.assign(app.locals, { icon, niceDate, plannedFor, MONTHS, platformOf, initials, PLATFORMS, PRICES, SESSIONS, SORTS, STATUSES, STORES, FEEDBACK_KINDS, banner: existsSync(path('public/banner.webp')) });
+  Object.assign(app.locals, { icon, niceDate, plannedFor, MONTHS, platformOf, initials, PLATFORMS, PRICES, SESSIONS, SORTS, STATUSES, STORES, FEEDBACK_KINDS });
 
   // Used by Docker and uptime checks: answers only if the database does too.
   app.get('/health', (_req, res) => {

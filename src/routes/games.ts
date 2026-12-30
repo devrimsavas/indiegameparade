@@ -73,7 +73,7 @@ export function gameRoutes(db: DB, config: Config, store: PictureStore): Router 
     // The big picture needs a picture. A game that waits for approval is first in the list below until then.
     const newest = recent.filter((g) => g.picture).slice(0, 5);
     res.render('home', {
-      title: 'Indie Game Parade', ...finder(), newest, shots: shotsOf(db, newest), more: recent.filter((g) => !newest.includes(g)).slice(0, 12), covers: recent.filter((g) => g.picture).slice(0, 14),
+      title: 'Indie Game Parade', ...finder(), newest, shots: shotsOf(db, newest), more: recent.filter((g) => !newest.includes(g)).slice(0, 12),
       testing: gamesWantingTesters(db, me).filter(out).slice(0, 2), ...frontGroups(db),
       description: 'Indie games, added by the people who made them. In social feeds a new game is gone in a day or two. Here you can still find it.', pageUrl: `${config.appUrl}/`, shareImage: `${config.appUrl}/assets/share.jpg`,
     });
