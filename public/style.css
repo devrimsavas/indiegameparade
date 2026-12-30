@@ -81,7 +81,7 @@ header.site .button, .brand { flex: none; }
 [data-theme=light] .add.button { box-shadow: none; }
 .menu { display: none !important; }
 #theme span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-@media (max-width: 1120px) { /* no room for the menu: it opens under a button */
+@media (max-width: 1240px) { /* no room for the menu: it opens under a button */
   header.site .wrap { flex-wrap: wrap; }
   .search { margin: 0 0 0 auto; }
   header.site nav { order: 5; flex: 0 0 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
@@ -522,3 +522,8 @@ dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
 .line-out > span { flex: 1 1 300px; }
 .line-out small { display: block; margin-bottom: 4px; font-size: 13px; color: var(--muted); }
 .line-out output { font-weight: 500; overflow-wrap: anywhere; }
+.calls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px; }
+.calls .call > div:first-child { flex-basis: 260px; }
+.banner .words { max-width: 680px; }
+.banner .promise .why { margin: 0; }
+.banner .promise .why .icon { padding: 0; background: none; color: inherit; }

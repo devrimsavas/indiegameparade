@@ -6,7 +6,7 @@
     <div class="words">
       <h1>A place where indie games don't get lost</h1>
       <p>In social feeds a new game is gone in a day or two. Here you can still find it.</p>
-      <ul class="promise"><% ['No comments', 'No ratings', 'No rankings'].forEach((t) => { %><li><%- icon('check') %><%= t %></li><% }) %></ul>
+      <ul class="promise"><% ['No comments', 'No ratings', 'No rankings'].forEach((t) => { %><li><%- icon('check') %><%= t %></li><% }) %><li><a class="why" href="/protect-your-game">Protect your rights: the guide<%- icon('arrow') %></a></li></ul>
       <a class="why" href="/why">Why this site exists<%- icon('arrow') %></a>
       <div class="row"><a class="button go" href="/games">Browse all games</a><a class="button" href="/add"><%- icon('plus') %>Add your game</a></div>
     </div>
@@ -67,7 +67,10 @@
     <% if (testing.length) { %><%- include('partials/testing', { games: testing }) %><% } else { %><p class="empty">Nobody is looking for testers right now. If your game needs some, tick "I'm looking for testers" when you add it.</p><% } %>
   </section>
 
+  <div class="calls">
+  <section class="call"><div><h2>Your game is yours</h2><p>What copyright covers, what to write in your game, and what to do if someone copies it.</p></div><a class="button" href="/protect-your-game"><%- icon("check") %>Read the guide</a></section>
   <section class="call"><div><h2>This site is made for you, the developers</h2><p>Something missing or broken? Tell me, and let's make it better together.</p></div><a class="button" href="/feedback"><%- icon("chat") %>Send feedback</a></section>
+  </div>
 </div>
 <script src="/assets/view.js" defer></script>
 <script src="/assets/newest.js" defer></script>

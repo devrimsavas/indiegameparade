@@ -31,6 +31,7 @@
       <a class="nav" href="/in-development"<% if (here === '/in-development') { %> aria-current="page"<% } %>>In development</a>
       <a class="nav" href="/testers"<% if (here === '/testers') { %> aria-current="page"<% } %>>Testers wanted</a>
       <a class="nav" href="/groups"<% if (here === '/groups') { %> aria-current="page"<% } %>>Groups</a>
+      <a class="nav" href="/protect-your-game"<% if (here === '/protect-your-game') { %> aria-current="page"<% } %>>Your rights</a>
       <% if (user) { const news = newAnswers + (user.role === 'admin' ? todo : 0); %>
       <details class="account" data-account>
         <summary class="nav"><span class="me"><%= user.name %></span><% if (news) { %><span class="news"><%= news %><span class="hidden"> new</span></span><% } %></summary>
