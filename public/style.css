@@ -131,7 +131,10 @@ footer.site nav a { color: var(--ink); font-weight: 500; }
 }
 
 /* The newest games slide by. The row scrolls by itself, so it also works with a finger and without JavaScript. */
-.newest .head { margin-bottom: 12px; }
+.newest { padding: 16px 20px 20px; border: 1px solid var(--edge); border-radius: 12px; background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 4%, #0000), #0000 45%); }
+.newest .head { margin-bottom: 14px; }
+.newest .track { margin-right: -20px; } /* the next game slides out under the frame */
+@media (max-width: 760px) { .newest { padding: 12px 14px 14px; } .newest .track { margin-right: -14px; } }
 .steer { display: flex; align-items: center; gap: 8px; }
 .steer .button { min-width: 36px; padding: 0 9px; }
 .steer [data-pause] { min-width: 92px; }
